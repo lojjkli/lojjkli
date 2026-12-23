@@ -5,3 +5,25 @@
   Referrer-Policy: no-referrer
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' https://cdn.discordapp.com https://media.discordapp.net; media-src 'self' https://cdn.discordapp.com https://media.discordapp.net; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+
+# Pictures and fonts rarely change: keep them for a week. Rename a file when you replace it.
+/taggy/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+# Code can be stored, but browsers check for a newer version every time.
+/taggy/dashboard.css
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/taggy/dashboard.js
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/taggy/formatting.js
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/taggy/landing/*
+  ! Cache-Control
+  Cache-Control: no-cache

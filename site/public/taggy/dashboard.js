@@ -1,5 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
+const landingTitle = document.title;
 let csrf = '';
 let isSpecialOwner = false;
 let priorityGuild = '';
@@ -74,7 +75,7 @@ async function api(path, body) {
     active = false; csrf = ''; selected = ''; isSpecialOwner = false; resources = null; dmUser = ''; currentTab='home';syncMobileTools();
     fishingData=null;fishingFor='';fishingPlayer=null;fishingPlayerFor='';$('fishing-player-form').hidden=true;$('fishing-player-profile').replaceChildren();giveawayData=null;giveawayFor='';$('giveaway-active').replaceChildren();$('giveaway-results').replaceChildren();$('tool-search-results').replaceChildren();if($('tool-search-dialog').open)$('tool-search-dialog').close();
     dmRows=[];dmThreads=[];dmBefore=null;$('dm-profile').replaceChildren();$('dm-chat-header').replaceChildren();$('dm-messages').replaceChildren(); $('dm-threads').replaceChildren(); $('channel-messages').replaceChildren(); $('incidents').replaceChildren();
-    $('header-login').hidden = false; document.body.classList.remove('signed-in'); $('account-name').hidden = true;
+    $('header-login').hidden = false; document.body.classList.remove('signed-in'); document.title = landingTitle; $('account-name').hidden = true;
     $('dashboard').hidden = true; $('logout').hidden = true; $('login').hidden = false;
     throw new Error('Sign in with Discord to continue.');
   }
@@ -299,7 +300,7 @@ function renderSections(){
  }
  const ticketsCard=$('tickets-form').closest('.tickets-card');ticketsCard.hidden=currentTab!=='tickets'||currentSection==='closed';
  document.body.dataset.section=currentSection;
- const sectionsLabel=sections.find(([id])=>id===currentSection)?.[1];document.title=(sectionsLabel?sectionsLabel+' · ':'')+workspacePages[currentTab][0]+' · TAGGY';
+ const sectionsLabel=sections.find(([id])=>id===currentSection)?.[1];if(document.body.classList.contains('signed-in'))document.title=(sectionsLabel?sectionsLabel+' · ':'')+workspacePages[currentTab][0]+' · TAGGY';
  $('copy-dashboard-link').dataset.url=dashboardURL().href;
  if(typeof presetSection!=='undefined')presetSection.hidden=currentTab==='home'||!presetForms[presetTab()]||(currentTab==='roles'&&currentSection!=='permissions')||(currentTab==='channels'&&currentSection!=='welcome')||(currentTab==='embeds'&&currentSection!=='editor')||(currentTab==='fishing'&&currentSection!=='settings');
 }
@@ -317,7 +318,7 @@ function syncMobileTools(){
  const picker=$('mobile-tool');
  const allowed=[...document.querySelectorAll('.console-tabs [data-tab]')].filter(button=>allowedTool(button.dataset.tab));
  const signature=allowed.map(button=>button.dataset.tab).join(',');
- if(picker.dataset.tools!==signature){picker.replaceChildren();for(const button of allowed){const option=textElement('option',button.querySelector('span').textContent);option.value=button.dataset.tab;picker.append(option);}picker.dataset.tools=signature;}
+ if(picker.dataset.tools!==signature){picker.replaceChildren();for(const button of allowed){const option=textElement('option',button.querySelector('span:not([aria-hidden])').textContent);option.value=button.dataset.tab;picker.append(option);}picker.dataset.tools=signature;}
  picker.value=currentTab;
 }
 function chooseTool(tab,section='',historyMode='push'){
@@ -343,7 +344,7 @@ window.addEventListener('popstate',()=>{if(active)readDashboardRoute();});window
 $('copy-dashboard-link').addEventListener('click',async()=>{const url=dashboardURL().href;try{await navigator.clipboard.writeText(url);showStatus('Link copied to this section.','success');}catch(_){showStatus('Your section link: '+url);}});
 function updateMemberRoleNotices(){
  for(const panel of document.querySelectorAll('[data-panel="tickets"],[data-panel="verification"]')){
-  let notice=panel.querySelector('.member-role-notice');if(!notice){notice=textElement('p','','notice member-role-notice');const link=textElement('a','Choose a Member role ↗');link.href=dashboardURL('roles','permissions').href;link.addEventListener('click',event=>{event.preventDefault();chooseTool('roles','permissions');});notice.append(document.createTextNode('Set a Member role before setting up this feature. '),link);panel.prepend(notice);}notice.hidden=Boolean(resources?.bindings?.member);notice.querySelector('a').href=dashboardURL('roles','permissions').href;
+  let notice=panel.querySelector('.member-role-notice');if(!notice){notice=textElement('p','','notice member-role-notice');const link=textElement('a','Choose a Member role\u00a0↗');link.href=dashboardURL('roles','permissions').href;link.addEventListener('click',event=>{event.preventDefault();chooseTool('roles','permissions');});notice.append(document.createTextNode('Set a Member role before setting up this feature. '),link);panel.prepend(notice);}notice.hidden=Boolean(resources?.bindings?.member);notice.querySelector('a').href=dashboardURL('roles','permissions').href;
  }
 }
 function initializeDashboardSections(){
@@ -487,7 +488,7 @@ function renderDMProfile(user){
  $('dm-chat-header').replaceChildren(avatar(user),textElement('strong',user.name));
  const panel=$('dm-profile');panel.replaceChildren(avatar(user,'dm-profile-avatar'),textElement('h3',user.name),textElement('p','@'+(user.username||user.name),'muted'));
  panel.append(textElement('small','DISCORD USER ID'),textElement('p',user.id,'dm-profile-id'));
- const link=textElement('a','Open Discord profile ↗');link.href='https://discord.com/users/'+encodeURIComponent(user.id);link.target='_blank';link.rel='noopener noreferrer';panel.append(link,textElement('p','Messages are sent from TAGGY.','caption'));
+ const link=textElement('a','Open Discord profile\u00a0↗');link.href='https://discord.com/users/'+encodeURIComponent(user.id);link.target='_blank';link.rel='noopener noreferrer';panel.append(link,textElement('p','Messages are sent from TAGGY.','caption'));
 }
 const mobileInbox=matchMedia('(max-width:850px)');
 mobileInbox.addEventListener('change',()=>{if(!mobileInbox.matches)$('dm-inbox').open=true;});
@@ -633,7 +634,7 @@ async function loadTickets(){
  const closed=$('closed-tickets');closed.replaceChildren();
  for(const item of data.closed){
   const row=textElement('article','','closed-ticket-row'),copy=textElement('div','');copy.append(textElement('strong',item.name),textElement('small',item.type+(item.closedAt?' · '+new Date(item.closedAt).toLocaleDateString():'')));
-  const open=textElement('a','View in Discord ↗');open.href='https://discord.com/channels/'+id+'/'+item.id;open.target='_blank';open.rel='noopener noreferrer';row.append(copy,open);
+  const open=textElement('a','View in Discord\u00a0↗');open.href='https://discord.com/channels/'+id+'/'+item.id;open.target='_blank';open.rel='noopener noreferrer';row.append(copy,open);
   if(resources?.capabilities?.changeRoles!==false){const button=textElement('button','Delete channel');button.type='button';button.className='danger';button.addEventListener('click',async()=>{if(!confirm('Permanently delete '+item.name+'? This cannot be undone. Saved transcripts keep their normal retention period.'))return;const result=await action('guilds/'+id+'/ticket-delete',{channelId:item.id,confirmed:true},'Closed ticket channel deleted.');if(result)await loadTickets();});row.append(button);}
   closed.append(row);
  }
@@ -704,53 +705,6 @@ $('fishing-player-form').addEventListener('submit',async event=>{
 $('fishing-form').addEventListener('submit',async event=>{event.preventDefault();const result=await action('guilds/'+selected+'/fishing',{enabled:$('fishing-enabled').checked,cooldownSeconds:Number($('fishing-cooldown').value)},'Fishing settings saved.');if(result){clearDraft('fishing-form');await loadFishing();}});
 function applyNewCapabilities(){applyWashingCapabilities();applyFishingCapabilities();const can=resources?.capabilities?.changeRoles!==false&&!busy;for(const element of document.querySelectorAll('#tickets-form input,#tickets-form textarea,#tickets-form select,#tickets-form button,#fishing-form input,#fishing-form button'))element.disabled=!can;$('tickets-note').textContent=can?'Save to publish the panel. Open tickets keep their original questions.':'Only the server owner or a Discord administrator can change tickets.';}
 
-// Pause media out of view. Reduced-motion users get manual controls and static examples.
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const ambientVideo=$('ambient-video'),ambientToggle=$('ambient-toggle'),ambientMobile=matchMedia('(max-width:700px)');
-const dataConnection=navigator.connection;
-let ambientVisible=false,ambientPaused=false;
-try{ambientPaused=sessionStorage.getItem('taggy-background-paused')==='true';}catch(_){}
-function syncAmbient(){
- const allowed=!reducedMotion.matches&&!dataConnection?.saveData;
- ambientToggle.hidden=!allowed;
- ambientToggle.textContent=ambientPaused?'Play motion':'Pause motion';
- ambientToggle.setAttribute('aria-pressed',String(ambientPaused));
- const shouldPlay=allowed&&ambientVisible&&!ambientPaused&&!document.hidden&&!document.body.classList.contains('signed-in');
- if(shouldPlay){
-  const source='/taggy/assets/taggy-ambient'+(ambientMobile.matches?'-mobile':'')+'.mp4';
-  if(ambientVideo.getAttribute('src')!==source)ambientVideo.src=source;
-  void ambientVideo.play().catch(()=>ambientVideo.classList.remove('is-playing'));
- }else{ambientVideo.pause();ambientVideo.classList.remove('is-playing');}
-}
-ambientVideo.addEventListener('playing',()=>{
- if(!ambientVisible||ambientPaused||document.hidden||reducedMotion.matches||dataConnection?.saveData||document.body.classList.contains('signed-in')){ambientVideo.pause();ambientVideo.classList.remove('is-playing');}
- else ambientVideo.classList.add('is-playing');
-});
-ambientVideo.addEventListener('error',()=>{ambientVideo.classList.remove('is-playing');ambientToggle.hidden=true;});
-ambientToggle.addEventListener('click',()=>{ambientPaused=!ambientPaused;try{sessionStorage.setItem('taggy-background-paused',String(ambientPaused));}catch(_){}syncAmbient();});
-ambientMobile.addEventListener('change',syncAmbient);
-dataConnection?.addEventListener('change',syncAmbient);
-new IntersectionObserver(entries=>{ambientVisible=entries[0].isIntersecting;syncAmbient();},{threshold:0.05}).observe(document.querySelector('.centered-intro'));
-document.addEventListener('visibilitychange',syncAmbient);
-reducedMotion.addEventListener('change',syncAmbient);
-syncAmbient();
-const introVideo=$('intro-video');
-const introSound=$('intro-sound');
-function syncSoundControl(){const audible=!introVideo.muted&&introVideo.volume>0;introSound.textContent=audible?'Mute video':'Turn sound on';introSound.setAttribute('aria-pressed',String(audible));$('intro-sound-note').textContent=audible?'Original video sound is on.':'Starts muted. Turn sound on to hear the video.';}
-introSound.addEventListener('click',()=>{const audible=!introVideo.muted&&introVideo.volume>0;introVideo.muted=audible;if(!audible){if(introVideo.volume===0)introVideo.volume=1;void introVideo.play().catch(()=>{$('intro-sound-note').textContent='Use the video play button to start playback.';});}syncSoundControl();});
-introVideo.addEventListener('volumechange',syncSoundControl);
-syncSoundControl();
-let introVisible=false;
-function syncVideoPlayback(){if(introVisible&&!document.hidden&&!document.body.classList.contains('signed-in')&&!reducedMotion.matches)void introVideo.play().catch(()=>{});else introVideo.pause();}
-const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.target===introVideo){introVisible=entry.isIntersecting&&entry.intersectionRatio>=0.35;syncVideoPlayback();}else entry.target.classList.toggle('playing',entry.isIntersecting&&!reducedMotion.matches);}},{threshold:0.35});
-observer.observe(introVideo);for(const demo of document.querySelectorAll('[data-demo]'))observer.observe(demo);
-document.addEventListener('visibilitychange',syncVideoPlayback);
-function videoIsOnScreen(){const rect=introVideo.getBoundingClientRect();return rect.bottom>0&&rect.top<innerHeight;}
-function pauseHiddenVideo(){if(!videoIsOnScreen()||document.hidden||document.body.classList.contains('signed-in'))introVideo.pause();}
-window.addEventListener('scroll',pauseHiddenVideo,{passive:true});
-introVideo.addEventListener('playing',pauseHiddenVideo);
-reducedMotion.addEventListener('change',()=>{syncVideoPlayback();if(reducedMotion.matches)for(const demo of document.querySelectorAll('[data-demo]'))demo.classList.remove('playing');});
-
 function syncRanges(){for(const field of document.querySelectorAll('#settings-form input[type=range]'))field.previousElementSibling.querySelector('output').textContent=field.value;}
 $('settings-form').addEventListener('input',syncRanges);
 for(const button of document.querySelectorAll('[data-open-tool]'))button.addEventListener('click',()=>chooseTool(button.dataset.openTool));
@@ -798,7 +752,7 @@ function renderSetup(data){
   row.append(heading,textElement('p',item.description||'Check this feature’s settings.','muted'));
   const action=item.action,sections=workspaceSections[action?.tab];
   if(item.canFix===true&&action&&allowedTool(action.tab)&&(!sections||sections.some(([id])=>id===action.section))){
-   const link=textElement('a',(action.label||'Open settings')+' ↗','button quiet setup-link');link.href=dashboardURL(action.tab,action.section||'').href;link.setAttribute('aria-label',(action.label||'Open settings')+' for '+(item.name||'this check'));
+   const link=textElement('a',(action.label||'Open settings')+'\u00a0↗','button quiet setup-link');link.href=dashboardURL(action.tab,action.section||'').href;link.setAttribute('aria-label',(action.label||'Open settings')+' for '+(item.name||'this check'));
    link.addEventListener('click',event=>{if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();chooseTool(action.tab,action.section||'');});row.append(link);
   }
   $('setup-items').append(row);
@@ -857,7 +811,7 @@ function selectSchedule(id,forceNew=false){
 }
 const scheduleStatus=status=>({sent:'Posted',success:'Posted',failed:'Could not post',error:'Could not post',skipped:'Skipped during downtime',missed:'Skipped during downtime',uncertain:'Check delivery',paused:'Paused',pending:'Waiting',scheduled:'Waiting',sending:'Posting'}[status]||String(status||'Not posted yet'));
 function scheduleMessageLink(schedule){
- try{const url=new URL(schedule.messageUrl);if(url.protocol!=='https:'||url.hostname!=='discord.com'||!new RegExp('^/channels/'+selected+'/[0-9]+/[0-9]+$').test(url.pathname))return null;const link=textElement('a','View in Discord ↗');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';return link;}catch(_){return null;}
+ try{const url=new URL(schedule.messageUrl);if(url.protocol!=='https:'||url.hostname!=='discord.com'||!new RegExp('^/channels/'+selected+'/[0-9]+/[0-9]+$').test(url.pathname))return null;const link=textElement('a','View in Discord\u00a0↗');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';return link;}catch(_){return null;}
 }
 function renderSchedules(){
  const schedules=scheduleData?.schedules||[];$('schedule-count').textContent=schedules.length+' / 20 posts';$('schedule-list').replaceChildren();$('schedule-history').replaceChildren();
@@ -927,7 +881,7 @@ function renderCommands(){
   const row=textElement('article','','command-row'),heading=textElement('div','','section-heading');heading.append(textElement('h4',command.name),textElement('span',command.category,'caption'));row.append(heading,textElement('code',command.usage,'command-usage'),textElement('p',command.description),textElement('p',command.access,'caption'));
   const contexts=(command.contexts||[]).map(context=>({server:'Server channels',dm:'DMs',app:'Apps'}[context])).filter(Boolean);if(contexts.length)row.append(textElement('p',contexts.join(' · '),'caption'));
   const actions=textElement('div','','actions'),copy=textElement('button','Copy command');copy.type='button';copy.setAttribute('aria-label','Copy '+command.name+' command');copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(command.usage);showStatus('Command copied. Paste it in Discord.','success');}catch(_){showStatus('Command to copy: '+command.usage);}});actions.append(copy);
-  const target=command.link;if(target&&allowedTool(target.tab)&&(!target.section||(workspaceSections[target.tab]||[]).some(([id])=>id===target.section))){const link=textElement('a','Open settings ↗','button');link.href=dashboardURL(target.tab,target.section||'').href;link.addEventListener('click',event=>{if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();chooseTool(target.tab,target.section||'');});actions.append(link);}
+  const target=command.link;if(target&&allowedTool(target.tab)&&(!target.section||(workspaceSections[target.tab]||[]).some(([id])=>id===target.section))){const link=textElement('a','Open settings\u00a0↗','button');link.href=dashboardURL(target.tab,target.section||'').href;link.addEventListener('click',event=>{if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();chooseTool(target.tab,target.section||'');});actions.append(link);}
   row.append(actions);$('command-list').append(row);
  }
  if(!commands.length)$('command-list').append(textElement('p',query||category?'No commands match. Try another word or category.':'Commands appear here when the bot update is connected.','muted'));

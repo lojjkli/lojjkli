@@ -1,0 +1,548 @@
+/* The public Taggy page. The signed-in dashboard only uses dashboard.css. */
+
+/* ---------- page frame ---------- */
+.lp-wrap{max-width:1240px;margin:0 auto;padding-inline:max(clamp(18px,5vw,32px),env(safe-area-inset-left)) max(clamp(18px,5vw,32px),env(safe-area-inset-right))}
+/* A link in the menu puts you there at once. What travels is Taggy, who drops onto the next seat. */
+html:has(body:not(.signed-in)){scroll-behavior:auto;scroll-padding-top:0}
+.lp-section{--air:clamp(88px,9.6vw,144px);position:relative;padding:var(--air) 0 0;scroll-margin-top:calc(100px - var(--air))}
+.lp-section h2{font:700 clamp(36px,4.9vw,66px)/1.02 var(--display);letter-spacing:-.04em;margin:0;text-wrap:balance}
+.lp-section h3{font:600 23px/1.2 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lp-intro{color:var(--muted);font-size:17px;max-width:54ch;margin:14px 0 clamp(30px,4vw,48px);text-wrap:pretty}
+.lp-actions{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0}
+.lp-actions .button,.pond-actions .button{min-height:50px;padding-inline:24px;font-size:16px;border-radius:10px}
+body:not(.signed-in) :is(header,footer) :focus-visible,.skip-link:focus-visible,.lp-hero :focus-visible,.lp-section :focus-visible,.lp-nav :focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.lp-nav,.lp-menu,.brand-home{display:none}
+/* His stage is wider than he is and may hang over the edge of a small screen. */
+body:not(.signed-in),.lp-hero,.lp-section,.lp-cta{overflow-x:clip}
+body:not(.signed-in) header{position:sticky;top:0;z-index:40;height:68px;background:#020202}
+body:not(.signed-in) header.top{background:none;border-color:transparent}
+body:not(.signed-in) .brand img{display:none}
+body:not(.signed-in) .brand .brand-home{display:flex;align-items:center;gap:10px;padding:0;border:0;color:var(--text);font:700 19px/1 var(--display);letter-spacing:-.01em}
+.brand-home svg{width:24px;height:24px}
+body:not(.signed-in) .lp-nav{display:flex;gap:clamp(16px,2.2vw,30px);margin-inline:auto 6px}
+.lp-nav a{padding:6px 0;color:var(--muted);font-size:15px;text-decoration:none}
+.lp-nav a:hover,.lp-nav a.here{color:var(--text)}
+.lp-nav a.here{background:linear-gradient(#fff,#fff) 0 100%/100% 2px no-repeat}
+/* On a phone the links are a list that opens under the bar, the same as on the main page. */
+@media(max-width:820px){
+ body:not(.signed-in) .lp-nav{display:none;position:absolute;inset:67px 0 auto;flex-direction:column;gap:0;margin:0;max-height:calc(100dvh - 67px);overflow-y:auto;background:#020202;border-bottom:1px solid var(--line)}
+ .lp-nav a,.lp-nav a.here{padding:15px max(clamp(18px,5vw,32px),env(safe-area-inset-left));border-top:1px solid var(--line);background:none;font-size:17px}
+ body:not(.signed-in) .lp-menu{display:grid;place-items:center;width:44px;min-height:44px;padding:0;background:none}
+ body:not(.signed-in) header.open{background:#020202;border-color:var(--line)}
+ body:not(.signed-in) header.open .lp-nav{display:flex}
+ .lp-menu path{transform-origin:9px 9px}
+ .open .lp-menu path:nth-child(1){transform:rotate(45deg) translateY(4.5px)}
+ .open .lp-menu path:nth-child(2){visibility:hidden}
+ .open .lp-menu path:nth-child(3){transform:rotate(-45deg) translateY(-4.5px)}
+}
+body:not(.signed-in) footer a:hover{color:var(--text)}
+
+/* ---------- Discord, in the dark theme from his profile ---------- */
+.dcx{--d-bg:#1a1a1e;--d-side:#121215;--d-raise:#222226;--d-hover:#242428;--d-on:#2c2c31;--d-line:#2a2a2f;--d-text:#dddee1;--d-strong:#f4f4f5;--d-muted:#999aa3;--d-embed:#232327;--d-link:#6fa4ff;color:var(--d-text);font-family:var(--body);text-align:start}
+.dcx button{min-height:0;font-family:inherit}
+
+.pf{position:relative;width:min(384px,100%);border:1px solid #2f2f34;border-radius:12px;background:#1a1a1d;font-size:15.5px;line-height:1.45}
+.pf-banner{position:relative;height:134px;border-radius:11px 11px 0 0;overflow:hidden;background:#1d0329}
+.pf-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf-banner .pf-tags{inset:24% 4% auto auto;width:49%;height:auto}
+.pf-face{position:relative;width:100px;height:100px;margin:-61px 0 0 17px;border-radius:50%;box-shadow:0 0 0 7px #1a1a1d;background:#21052a}
+.pf-face img{display:block;width:100%;height:100%;border-radius:50%}
+.pf-dnd{position:absolute;inset:auto 0 0 auto;width:23px;height:23px;border-radius:50%;background:linear-gradient(#1a1a1d,#1a1a1d) center/11px 4.5px no-repeat #da3e44;box-shadow:0 0 0 6px #1a1a1d}
+.pf-body{padding:15px 20px 20px}
+.pf-body p{margin:0 0 17px}
+.pf-body .pf-name{display:flex;align-items:center;gap:8px;margin:0 0 5px;color:#f7f7f8;font-size:23px;font-weight:700;line-height:1.2}
+.pf-name small{padding:3px 5px;border-radius:5px;background:#5865f2;color:#fff;font-size:12px;font-weight:700;line-height:1}
+.pf-body .pf-tag{display:flex;align-items:center;gap:8px;color:var(--d-text)}
+.pf-tag svg{color:#2da464}
+.pf-body a:not(.pf-add){color:var(--d-link);text-decoration:none}
+.pf-body a:not(.pf-add):hover{text-decoration:underline}
+.pf-add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;margin:0 0 17px;border:1px solid #37373d;border-radius:9px;background:#29292d;color:#fff;font-weight:600;text-decoration:none;transition:background .15s}
+.pf-add:hover{background:#36363c}
+.pf-add:active{background:#303035}
+.pf-body b{color:#fff}
+.pf-box{display:grid;gap:6px;padding:12px 14px 14px;border-radius:9px;background:#222226}
+.pf-box span{font-size:13px;font-weight:600}
+.pf-note{position:relative;max-width:384px;margin:46px 0 0;color:var(--muted);font-size:14.5px;text-wrap:pretty}
+
+/* ---------- 3D Taggy ---------- */
+.lp-perch{position:absolute;inset:0 auto auto var(--at,34%);width:0;height:0;z-index:3}
+.lp-taggy{position:absolute;width:var(--w,460px);height:var(--h,560px);left:calc(var(--w,460px)/-2);bottom:calc(var(--h,560px)*-.183);pointer-events:none;opacity:0;transition:opacity .14s}
+.lp-taggy.here{opacity:1}
+/* The top fades, so he comes in softly when he drops instead of being cut off by the edge. */
+.lp-taggy canvas{display:block;width:100%;height:100%;-webkit-mask-image:linear-gradient(transparent,#000 13%);mask-image:linear-gradient(transparent,#000 13%)}
+.lp-taggy button{position:absolute;inset:auto auto 12% 50%;width:42%;height:48%;min-height:0;margin-inline-start:-21%;padding:0;border:0;border-radius:24px;background:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.lp-taggy .bubble{position:absolute;bottom:62%;inset-inline-start:69%;width:max-content;max-width:190px;padding:9px 14px;border-radius:16px 16px 16px 4px;background:#f4f0fa;color:#1c0a2c;font:600 15px/1.3 var(--display);transform-origin:0 100%;transition:transform .22s cubic-bezier(.3,1.5,.5,1),opacity .14s}
+.lp-taggy.flip .bubble{inset-inline:auto 69%;border-radius:16px 16px 4px 16px;transform-origin:100% 100%}
+.lp-taggy .bubble:empty,.lp-taggy .bubble.gone{opacity:0;transform:scale(.6)}
+.lp-perch{--w:calc(var(--h)*.8214)}
+.lp-him .lp-perch{--at:29%;--h:var(--him)}
+.lp-him .bubble{bottom:53%;inset-inline-start:73%}
+.tc-stage .lp-perch{--at:calc(100% - 300px);--h:clamp(400px,33vw,476px)}
+.rd-stage .lp-perch{--at:calc(100% - 74px);--h:clamp(380px,29vw,420px)}
+.rd-stage .bubble{bottom:52%;inset-inline-start:74%}
+.rd-stage .flip .bubble{inset-inline:auto 74%}
+
+/* ---------- hero ---------- */
+.lp-hero{--him:clamp(600px,77svh,820px);--top:calc(var(--him)*.43 + 30px);--words:clamp(24px,50svh - 322px,232px);--sea:max(100svh - 208px,var(--words) + 560px);--lake:#0e1833;--foot:176px;position:relative;isolation:isolate;padding:var(--top) 0 var(--foot)}
+/* The lake from his game with everybody in bed. --line is the far shore: near the bottom of the first screen, however tall that is,
+   but never so high that the buttons stand on the roofs, and never so low that his card stands behind the water. */
+.lp-night{--mid:50%;--line:min(var(--sea),100% - var(--foot) - 190px);position:absolute;inset:0;z-index:-1;overflow:hidden;image-rendering:pixelated}
+.lp-night::before,.lp-night::after{content:"";position:absolute;inset:0 0 auto}
+.lp-night::before{height:630px;background:url(/taggy/assets/places/night-stars.png) var(--mid) 0/1920px auto repeat-x}
+/* below the painted part the water goes on in its own colour */
+.lp-night::after{top:calc(var(--line) - 198px);height:450px;background:url(/taggy/assets/places/night-shore.png) var(--mid) 0/1920px auto repeat-x;box-shadow:0 450px var(--lake),0 900px var(--lake)}
+.lp-him .lp-night{display:none}
+/* The near shore is the black of the page itself, with grass and reeds against the water. */
+.lp-hero::after,.lp-cta::after{content:"";position:absolute;inset:auto 0 0;height:102px;background:url(/taggy/assets/places/bank.png) 50% 0/1920px auto repeat-x;image-rendering:pixelated;pointer-events:none}
+.lp-hero::after{z-index:-1}
+/* The moon hangs in the gap beside him, and its light lies on the water below. */
+.lp-him{position:relative}
+.lp-him::before,.lp-him::after{content:"";position:absolute;z-index:-1;image-rendering:pixelated}
+.lp-him::before{left:-152px;top:calc(var(--him)*-.43 + 22px);width:105px;height:105px;background:url(/taggy/assets/places/moon.png) 0 0/100% auto}
+@media(max-height:760px),(max-width:1240px){.lp-him::before{left:-104px;width:70px;height:70px}}
+@media(max-width:1120px){.lp-him::before{left:-76px}}
+.lp-him::after{left:-172px;top:min(var(--sea) - var(--top),100% - 190px);width:144px;height:162px;background:url(/taggy/assets/places/moonlight.png) 0 0/100% auto}
+.lp-night.live+.lp-wrap .lp-him::after{--tall:162px;animation:lap 2.6s step-end infinite}
+/* His card stands on a dock that leads off the page. */
+.pf::after{content:"";position:absolute;top:calc(100% + 1px);left:-37px;width:calc(100vw + 37px);height:78px;background:url(/taggy/assets/places/pier.png) 0 0/1920px auto repeat-x;image-rendering:pixelated;pointer-events:none}
+/* Each of these pictures holds three moments, one below the other. They are shown in turn, like in his game: the water laps, the stars take turns. */
+.lp-night.live::before{--tall:630px;animation:stars 5.4s step-end infinite}
+.lp-night.live::after{--tall:450px;animation:lap 2.6s step-end infinite}
+@keyframes lap{0%{background-position-y:0}25%,75%{background-position-y:calc(var(--tall)*-1)}50%{background-position-y:calc(var(--tall)*-2)}}
+@keyframes stars{0%{background-position-y:0}34%{background-position-y:calc(var(--tall)*-1)}67%{background-position-y:calc(var(--tall)*-2)}}
+.lp-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:clamp(36px,7vw,112px);align-items:center}
+.lp-hero h1{margin:0 0 24px;font-size:0;letter-spacing:0;line-height:0}
+.lp-wordmark{width:min(660px,100%);height:auto;margin-inline-start:-1.5%}
+.lp-lead{max-width:44ch;margin:0;color:#c9c4d0;font-size:clamp(18px,1.55vw,20.5px);line-height:1.55;text-wrap:pretty}
+/* the text sits in the middle of the screen, so the buttons show on a small laptop too */
+.lp-hero-copy{align-self:start;margin-top:calc(var(--words) - var(--top))}
+
+/* ---------- try him ---------- */
+.tc-stage,.rd-stage{position:relative}
+/* After a jump to the chat his face, the window and the commands below it are all on the screen. */
+.tc-stage{--tall:clamp(400px,100svh - 390px,700px);scroll-margin-top:clamp(84px,100svh - var(--tall) - 122px,290px)}
+#try h2,#try .lp-intro{max-width:calc(100% - 430px)}
+#raids .lp-intro{max-width:min(25em,40%)}
+#community-tools .lp-intro{max-width:none}
+.tc{display:grid;grid-template-columns:236px minmax(0,1fr) 236px;height:var(--tall);border:1px solid #2d2d32;border-radius:14px;background:var(--d-bg);overflow:hidden;font-size:16px;line-height:1.4}
+.tc-loading{grid-column:1/-1;margin:auto;color:var(--d-muted)}
+.tc-side,.tc-people{display:flex;flex-direction:column;min-height:0;background:var(--d-side)}
+.tc-side{border-inline-end:1px solid var(--d-line)}
+.tc-people{border-inline-start:1px solid var(--d-line);padding:16px 8px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#36363c transparent}
+.tc-server{display:flex;align-items:center;gap:9px;height:52px;padding:0 16px;border-bottom:1px solid var(--d-line);color:var(--d-strong);font-weight:600}
+.tc-channels{flex:1;display:flex;flex-direction:column;gap:2px;padding:12px 8px;overflow-y:auto}
+.tc-channels button{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;padding:7px 9px;border:0;border-radius:8px;background:none;color:var(--d-muted);font-size:15.5px;font-weight:500;text-align:start}
+.tc-channels button::before{content:"#";font-size:20px;line-height:1;opacity:.8}
+.tc-channels button:hover{background:var(--d-hover);color:var(--d-text)}
+.tc-channels button[aria-current=true]{background:var(--d-on);color:var(--d-strong)}
+.tc-channels button.new{color:var(--d-strong)}
+.tc-channels .badge{margin-inline-start:auto;min-width:18px;padding:0 5px;border-radius:9px;background:#da3e44;color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center}
+.tc-me{display:flex;align-items:center;gap:10px;margin:8px;padding:9px;border:1px solid var(--d-line);border-radius:10px;background:#1d1d21;font-size:14px;line-height:1.25}
+.tc-me span{color:var(--d-muted);font-size:12.5px}
+.tc-me b{display:block;color:var(--d-strong)}
+.tc-people h4{margin:0;padding:0 8px 5px;color:var(--d-muted);font:600 14px/1.4 var(--body);letter-spacing:0}
+.tc-people h4:not(:first-child){margin-top:20px}
+.tc-people button{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;padding:5px 8px;border:0;border-radius:8px;background:none;color:var(--d-text);font-size:15.5px;font-weight:500;text-align:start}
+.tc-people button:hover{background:var(--d-hover)}
+.tc-people .staff{color:#5fd99a}.tc-people .owner{color:#ffb84d}.tc-people .bot{color:#c79bff}
+.tc-people small{padding:2px 4px;border-radius:4px;background:#5865f2;color:#fff;font-size:10.5px;font-weight:700;line-height:1.1}
+.tc-people .muted-now{opacity:.55}
+.tc-people .muted-now::after{content:"";flex:none;width:15px;height:15px;margin-inline-start:auto;background:#da3e44;mask:url(/taggy/landing/clock.svg) center/contain;-webkit-mask:url(/taggy/landing/clock.svg) center/contain}
+.tc-dot{position:relative;flex:none;display:block;width:32px;height:32px}
+.tc-dot .dc-face{width:32px;height:32px;display:block}
+.tc-dot::after{content:"";position:absolute;inset:auto -2px -2px auto;width:9px;height:9px;border-radius:50%;background:#2da464;box-shadow:0 0 0 3px var(--d-side)}
+.tc-dot.dnd::after{background:linear-gradient(var(--d-side),var(--d-side)) center/5px 2px no-repeat #da3e44}
+.tc-main{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}
+.tc-head{display:flex;align-items:center;gap:9px;flex:0 0 52px;padding:0 18px;border-bottom:1px solid var(--d-line);color:var(--d-strong);font-weight:600}
+.tc-head p{margin:0;padding-inline-start:12px;border-inline-start:1px solid #3a3a40;overflow:hidden;color:var(--d-muted);font-size:14.5px;font-weight:400;text-overflow:ellipsis;white-space:nowrap}
+.tc-logs{flex:1;display:flex;min-height:0}
+.tc-log{flex:1;display:flex;flex-direction:column;min-width:0;overflow-y:auto;padding:18px 0 6px;scrollbar-width:thin;scrollbar-color:#3a3a40 transparent}
+.tc-log>:first-child{margin-top:auto}
+.tc-tabs{display:none}
+
+.m{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 15px;margin-top:15px;padding:3px 48px 3px 17px}
+.m:hover{background:#1e1e22}
+.m.same{margin-top:0}
+.m.ping{background:rgba(240,178,50,.08);box-shadow:inset 2px 0 #f0b232}
+.m .dc-face{width:40px;height:40px}
+.m-text{min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+.m-name{color:var(--d-strong);font-weight:600;line-height:1.35}
+.m-name.staff{color:#5fd99a}.m-name.owner{color:#ffb84d}.m-name.bot{color:#c79bff}
+.m-name small{margin-inline-start:6px;padding:2px 5px;border-radius:4px;background:#5865f2;color:#fff;font-size:11px;font-weight:700;vertical-align:1.5px}
+.m-name time{margin-inline-start:8px;color:var(--d-muted);font-size:12.5px;font-weight:400}
+.m .at,.dc-body mark{padding:0 3px;border-radius:4px;background:rgba(88,101,242,.30);color:#ccd2ff;font-weight:500;white-space:nowrap}
+.m a{color:var(--d-link);text-decoration:none}
+.m a:hover{text-decoration:underline}
+.m code{padding:2px 5px;border:1px solid #34343a;border-radius:5px;background:#121215;font-size:.86em}
+.m pre{margin:6px 0 2px;padding:9px 11px;border:1px solid #34343a;border-radius:6px;background:#121215;color:#c9cbd1;font:13.5px/1.45 var(--mono);white-space:pre-wrap}
+.m pre i{color:#7fb3ff;font-style:normal}
+.m .when{padding:0 3px;border-radius:3px;background:#2a2a30}
+.m-reply{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-width:0;margin:0 0 3px 19px;padding-inline-start:36px;position:relative;color:var(--d-muted);font-size:14px;white-space:nowrap}
+.m-reply::before{content:"";position:absolute;inset:50% auto -4px 0;width:30px;border:solid #45454c;border-width:2px 0 0 2px;border-radius:7px 0 0 0}
+.m-reply .dc-face{width:17px;height:17px}
+.m-reply b{color:var(--d-text);font-weight:600}.m-reply b.owner{color:#ffb84d}.m-reply b.staff{color:#5fd99a}
+.m-reply span:last-child{overflow:hidden;text-overflow:ellipsis}
+.m-embed{max-width:432px;margin:6px 0 2px;padding:12px 16px 14px;border:1px solid #2d2d32;border-inline-start:4px solid var(--c,#a329c8);border-radius:6px;background:var(--d-embed);font-size:15px;white-space:pre-line}
+.m-embed.wide{max-width:560px}
+.m-embed h5{margin:0 0 7px;color:var(--d-strong);font:600 16px/1.35 var(--body);letter-spacing:0}
+.m-embed .fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:9px 12px;margin:9px 0 0}
+.m-embed .fields div{grid-column:1/-1}
+.m-embed .fields .in{grid-column:span 4}
+.m-embed dt{color:var(--d-strong);font-size:14px;font-weight:600}
+.m-embed dd{margin:1px 0 0;font-size:14.5px}
+.m-embed img.big{display:block;width:min(100%,220px);height:auto;margin:11px 0 0;border-radius:6px}
+.m-embed img.px{width:128px;image-rendering:pixelated}
+.m-embed .foot{margin:10px 0 0;color:var(--d-muted);font-size:12.5px}
+.m-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.dcx .m-row button,.dcx .dc-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;margin:0;padding:6px 15px;border:1px solid #3a3a41;border-radius:8px;background:#2b2b30;color:#fff;font-size:14.5px;font-weight:600;line-height:1.2;transition:background .17s ease}
+.dcx .m-row button:hover,.dcx .dc-button:hover{background:#393940;border-color:#45454d}
+.dcx .m-row button:active,.dcx .dc-button:active{filter:brightness(.88)}
+.dcx .m-row .blurple,.dcx .dc-button.blurple{background:#5865f2;border-color:#6b77f5}
+.dcx .m-row .blurple:hover,.dcx .dc-button.blurple:hover{background:#4a56dd}
+.dcx .m-row button:disabled{opacity:.45;cursor:default}
+.dcx .dc-button.green{background:#248046;border-color:#2f9857}
+.dcx .dc-button.green:hover{background:#1d6c3a}
+.m-react{display:flex;gap:6px;margin:7px 0 2px}
+.dcx .m-react button{gap:7px;padding:3px 9px;border:1px solid transparent;border-radius:9px;background:#2a2a2f;color:var(--d-text);font-size:14px;font-weight:600}
+.dcx .m-react button[aria-pressed=true]{background:rgba(88,101,242,.25);border-color:#5865f2;color:#dfe3ff}
+.m-poll{max-width:432px;margin:6px 0 2px;padding:15px;border:1px solid #2d2d32;border-radius:9px;background:var(--d-embed)}
+.m-poll h5{margin:0 0 3px;color:var(--d-strong);font:600 16px/1.35 var(--body);letter-spacing:0}
+.m-poll p{margin:0 0 10px;color:var(--d-muted);font-size:14px}
+.dcx .m-poll button{position:relative;isolation:isolate;display:flex;justify-content:space-between;width:100%;min-height:46px;margin:7px 0 0;padding:8px 14px;border:1px solid #37373d;border-radius:9px;background:#2a2a2f;color:var(--d-strong);font-size:15px;overflow:hidden}
+.m-poll button::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(88,101,242,.42);transform:scaleX(var(--share,0));transform-origin:0 0;transition:transform .3s ease-out}
+.dcx .m-poll button[aria-pressed=true]{border-color:#7c87ff}
+.m-poll button span:last-child{color:var(--d-muted);font-weight:600}
+.m-only{display:flex;gap:6px;align-items:center;margin:4px 0 0;color:var(--d-muted);font-size:13px}
+.m-note{margin:15px 17px 0 72px;padding:10px 14px;border:1px dashed #46464d;border-radius:9px;color:var(--d-muted);font-size:14.5px;white-space:pre-line}
+.m-note code{color:var(--lavender);font-size:.92em}
+.m-join{display:flex;gap:12px;align-items:center;margin-top:15px;padding:0 17px 0 30px;color:var(--d-muted);font-size:15px}
+.m-join b{color:var(--d-strong)}
+.m-join::before{content:"";flex:none;width:15px;height:13px;margin-inline-end:16px;background:#2da464;clip-path:polygon(0 38%,55% 38%,55% 0,100% 50%,55% 100%,55% 62%,0 62%)}
+
+.tc-typing{height:24px;padding:0 18px;color:var(--d-muted);font-size:13.5px}
+.tc-typing b{color:var(--d-text)}
+.tc-form{position:relative;display:flex;margin:0 14px 16px;border:1px solid #303036;border-radius:10px;background:var(--d-raise)}
+.tc-form:focus-within{border-color:#4a4a55}
+.tc-form input.tc-input[type=text]{flex:1;min-width:0;min-height:50px;padding:0 0 0 16px;border:0;background:none;color:var(--d-text);font-size:16px;box-shadow:none;outline:none}
+.tc-form input.tc-input::placeholder{color:#8d8e97}
+.dcx .tc-send{width:50px;padding:0;border:0;background:none;color:#7f8089}
+.dcx .tc-send:hover{color:#fff;background:none}
+.tc-menu{position:absolute;inset:auto -1px calc(100% + 8px) -1px;max-height:300px;overflow-y:auto;margin:0;padding:8px;border:1px solid #303036;border-radius:10px;background:#161619;list-style:none;scrollbar-width:thin}
+.tc-menu li{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:14px;align-items:baseline;padding:8px 10px;border-radius:7px;cursor:pointer}
+.tc-menu li[aria-selected=true]{background:#2a2a30}
+.tc-menu b{color:var(--d-strong);font-weight:600;white-space:nowrap}
+.tc-menu span{overflow:hidden;color:var(--d-muted);font-size:14px;text-align:end;text-overflow:ellipsis;white-space:nowrap}
+.tc-tries{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 0}
+.tc-tries button{min-height:40px;padding:7px 14px;border-radius:9px;font:14px var(--mono);color:var(--lavender)}
+.tc-tries button.used{color:var(--faint)}
+
+/* ---------- what he looks after ---------- */
+/* Window, heading and text of neighbours share their rows, so they always line up. */
+.lp-scenes{--between:clamp(44px,4.5vw,64px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 20px;margin-bottom:calc(var(--between)*-1)}
+.lp-scene{grid-column:span 5;grid-row:span 3;display:grid;grid-template-rows:auto auto auto;grid-template-rows:subgrid;margin-bottom:var(--between)}
+.lp-scene.wide{grid-column:span 7}
+.lp-section .lp-scene h3{margin:21px 0 6px}
+.lp-scene>p{color:var(--muted);font-size:16px;margin:0;max-width:54ch;text-wrap:pretty}
+/* Every window stands in one of the places from his fishing game. A place is two small pictures: the view, held at the top,
+   and the ground, held at the bottom. The left half of both stays at the left edge and the right half at the right edge,
+   so a narrow box only loses the middle, and that is behind the window anyway. --px is the size of one painted pixel. */
+.dc,.rd-arena{--px:3px;--sky:28;--beside:13;--ground:14;--wide:calc(240*var(--px));position:relative;isolation:isolate;border-radius:18px;overflow:hidden;padding:calc(var(--sky)*var(--px)) calc(var(--beside)*var(--px)) calc(var(--ground)*var(--px));background:var(--floor) 0 100%/var(--wide) auto no-repeat,var(--view) 0 0/var(--wide) auto no-repeat var(--tone);image-rendering:pixelated}
+.dc::before,.rd-arena::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-mask:linear-gradient(90deg,#0000 50%,#000 0);mask:linear-gradient(90deg,#0000 50%,#000 0);background:var(--floor) 100% 100%/var(--wide) auto no-repeat,var(--view) 100% 0/var(--wide) auto no-repeat}
+.dc{container-type:inline-size;display:flex;height:calc(436px + 42*var(--px));--tone:#121e3b;--view:url(/taggy/assets/places/moonwater.png);--floor:url(/taggy/assets/places/moonwater-ground.png)}
+.lp-scene[data-scene=three] .dc,.lp-scene[data-scene=four] .dc{height:calc(508px + 42*var(--px))}
+.dc.two{--tone:#10304a;--view:url(/taggy/assets/places/frostlands.png);--floor:url(/taggy/assets/places/frostlands-ground.png)}
+.dc.three{--tone:#223474;--view:url(/taggy/assets/places/skyisles.png);--floor:url(/taggy/assets/places/skyisles-ground.png)}
+.dc.four{--tone:#0c0a1e;--view:url(/taggy/assets/places/deepvoid.png);--floor:url(/taggy/assets/places/deepvoid-ground.png)}
+.rd-arena{--wide:calc(360*var(--px));--tone:#4b181b;--view:url(/taggy/assets/places/emberlands.png);--floor:url(/taggy/assets/places/emberlands-ground.png)}
+.dc-window{position:relative;flex:1;min-width:0;display:flex;border-radius:13px 13px 0 0;overflow:hidden;background:var(--d-bg);font-size:16px;line-height:1.4;image-rendering:auto}
+.dc-side{flex:0 0 176px;padding:0 8px;background:var(--d-side);color:var(--d-muted);font-size:15px;font-weight:500}
+.dc-side-title{display:flex;align-items:center;height:50px;padding:0 8px;margin-bottom:8px;font-size:14px;font-weight:600}
+.dc-side-title.server{font-size:16px;color:var(--d-strong)}
+.dc-row{position:relative;display:flex;align-items:center;gap:9px;min-height:38px;padding:3px 8px;border-radius:8px}
+.dc-row.on{background:var(--d-on);color:var(--d-strong)}
+.dms .dc-row::after{content:"";position:absolute;inset:23px auto auto 27px;width:9px;height:9px;border-radius:50%;background:#2da464;box-shadow:0 0 0 2.5px var(--d-side)}
+.dms .dc-row.dnd::after{background:linear-gradient(var(--d-on),var(--d-on)) center/5px 2px no-repeat #da3e44}
+.dms .dc-row.on::after{box-shadow:0 0 0 2.5px var(--d-on)}
+.dc-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.dc-head{display:flex;align-items:center;gap:9px;flex:0 0 50px;padding:0 18px;border-bottom:1px solid var(--d-line);color:var(--d-strong);font-weight:600}
+.dc-hash{color:#878891;font-size:21px;font-weight:500;line-height:1}
+.dc-chat{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:17px;padding:18px}
+/* An answer goes under the button, so the button stays under the pointer. */
+.dc-chat:has(.dc-replies){justify-content:flex-start;padding-bottom:10px}
+@media(min-width:761px) and (max-width:1180px){.dc-chat:has(.dc-replies){justify-content:flex-end}}
+.dots{display:inline-flex;align-items:center;gap:4px;margin-inline-end:8px}
+.dots i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:dots 1.4s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dots{0%,65%,100%{opacity:.3;transform:scale(.8)}30%{opacity:1;transform:none}}
+.dcx .dc-button,.dcx .m-row button{position:relative}
+.dcx .dc-button:has(.dots),.dcx .m-row button:has(.dots){color:transparent}
+.dc-button .dots,.m-row .dots{position:absolute;inset:0;justify-content:center;margin:0;color:#fff}
+.dc-write{flex:none;margin:0 16px 18px;padding:11px 15px;border:1px solid #303036;border-radius:9px;background:var(--d-raise);color:#8d8e97}
+.dc-start b{display:block;color:var(--d-strong);font-size:21px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.dc-start p{margin:3px 0 0;color:var(--d-muted);font-size:14.5px}
+.dc-start p b{display:inline;font:inherit;font-weight:600;letter-spacing:0}
+.tc-log .dc-start{padding:0 17px 3px}
+.dc-msg{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 14px}
+/* room for the answer, so nothing on the page moves when it comes */
+.dc-replies{min-height:66px}.three .dc-replies{min-height:88px}
+.dc-face{display:block;width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none;background:#2b2b31}
+.dc-face img{display:block;width:100%;height:100%}
+.dc-face.small{width:28px;height:28px}
+.dc-name{font-weight:600;color:var(--d-strong);line-height:1.3}
+.dc-name.bot{color:#c79bff}
+.dc-name small{margin-inline-start:6px;padding:2px 5px;border-radius:4px;background:#5865f2;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.dc-name time{margin-inline-start:8px;color:var(--d-muted);font-size:12.5px;font-weight:400}
+.dc-body{min-width:0}
+.dc-body p{margin:2px 0 0;overflow-wrap:anywhere;text-wrap:pretty}
+.dc-body b,.dc-body strong{color:#fff;font-weight:600}
+.dc-body .dc-only{color:var(--d-muted);font-size:13px}
+.dc-embed{max-width:410px;margin-top:6px;padding:13px 16px 14px;border:1px solid #2d2d32;border-inline-start:4px solid #a329c8;border-radius:6px;background:var(--d-embed);font-size:15px}
+.dc-embed.violet{border-inline-start-color:#b666ff}.dc-embed.lilac{border-inline-start-color:#be8bff}.dc-embed.green{border-inline-start-color:#57f287}
+.dc-embed b{font-size:17px}
+.dc-embed em{display:block;margin-top:9px;color:var(--d-muted);font-size:12.5px;font-style:normal}
+.dc-embed p+p,.dc-embed b+p{margin-top:6px}
+.dc-fields{display:flex;flex-wrap:wrap;gap:8px 26px;margin:11px 0 0}
+.dc-fields dt{color:#fff;font-size:14px;font-weight:600}
+.dc-fields dd{margin:1px 0 0;white-space:nowrap}
+.dc-options{display:grid;grid-template-columns:repeat(2,max-content);gap:5px 28px}
+.four .dc-buttons{display:flex;flex-wrap:wrap}.dcx .dc-button{white-space:nowrap}
+.dc-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.dcx .dc-body>.dc-button{margin-top:9px}
+.dcx .dc-button[aria-pressed=true]{background:#3f3f47;border-color:#6d6d78}
+.dcx .dc-button.blurple[aria-pressed=true]{background:#3c46b8;border-color:#8b95ff}
+.dc-card{flex:0 0 184px;padding:26px 20px;background:var(--d-side)}
+.dc-card>.dc-face{width:68px;height:68px;margin-bottom:12px}
+.dc-card b{color:#ffb84d;font-size:18px;font-weight:600}
+.dc-card p{margin:14px 0 8px;color:var(--d-strong);font-size:13px;font-weight:600}
+.dc-card .dc-pills{flex-direction:column;align-items:flex-start}
+.dc-pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill-role{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 8px;border:1px solid #3a3a41;border-radius:6px;background:#222226;color:var(--d-text);font-size:13px;font-weight:500}
+.pill-role::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,#ffb84d)}
+@container(max-width:560px){.dc-side{display:none}.dc-window:has(.dc-card){flex-direction:column}.dc-card{flex:none;display:flex;gap:12px;align-items:flex-start;padding:12px 18px 14px;border-top:1px solid var(--d-line)}.dc-card>.dc-face{width:42px;height:42px;margin:0}.dc-card b{font-size:16px}.dc-card p{display:none}.dc-card .dc-pills{flex-direction:row;margin-top:5px;min-height:58px;align-content:flex-start}}
+@container(max-width:345px){.dc-fields{column-gap:9px}.dc-fields dt,.dc-fields dd{font-size:13.5px}.three .dc-replies{min-height:106px}.dc-card .dc-pills{min-height:92px}.dc-msg{grid-template-columns:34px minmax(0,1fr);gap:0 10px}.dc-msg>.dc-face{width:34px;height:34px}.dc-options{gap:5px 14px}.dc-buttons{gap:6px}.dcx .dc-buttons .dc-button{padding-inline:11px}}
+@container(max-width:312px){.dc-card .dc-pills{min-height:124px}.dc-options{grid-template-columns:minmax(0,1fr)}}
+
+.lp-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,5vw,72px);margin:clamp(56px,7vw,88px) 0 0}
+.lp-more div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 20px;padding:20px 0;border-top:1px solid var(--line)}
+.lp-more dt{font:600 18px/1.35 var(--display);letter-spacing:-.01em}
+.lp-more dd{margin:0;color:var(--muted);font-size:16px;text-wrap:pretty}
+
+/* ---------- raids ---------- */
+.rd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,56px);align-items:start}
+.rd-arena{padding-inline:calc(var(--beside)*var(--px) + 20px)}
+.rd-arena::after{content:"";position:absolute;z-index:-1;inset:calc(var(--sky)*var(--px)) calc(var(--beside)*var(--px)) calc(var(--ground)*var(--px));border-radius:13px 13px 0 0;background:var(--d-bg)}
+.rd-top{display:flex;align-items:center;gap:18px;min-height:76px;margin-inline:-20px;padding:15px 20px;border-bottom:1px solid var(--d-line)}
+.rd-count{margin:0;color:#fff;font:600 19px/1.3 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.rd-top .button{flex:none;min-height:46px;padding:0 18px;border-color:var(--taggy);border-radius:10px;background:var(--taggy);color:#fff;font-size:15px;font-weight:600}
+.rd-top .button:hover{background:var(--taggy-lit);border-color:var(--taggy-lit)}
+.rd-top .button:active{background:#6a29ab;border-color:#6a29ab}
+.rd-top .button[aria-disabled=true]{cursor:default;background:#2c2c31;border-color:#2c2c31;color:#a9a9b2;opacity:1}
+.rd-slots{position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,56px));justify-content:space-between;gap:clamp(8px,1.1vw,13px);margin:20px 0 0;padding:0;list-style:none;image-rendering:auto}
+.rd-slots li{position:relative;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 2px #35353c}
+.rd-slots .dc-face{position:absolute;inset:0;width:100%;height:100%}
+/* loads both icons with the page, so the first one through the door already has a face */
+.rd-slots::before{content:"";position:absolute;background:url(/taggy/landing/robot.svg);-webkit-mask:url(/taggy/landing/clock.svg);mask:url(/taggy/landing/clock.svg)}
+/* Whoever is timed out goes grey and gets the clock, where Discord shows if somebody is online. */
+.rd-slots li.out .dc-face{filter:saturate(.35) brightness(.5)}
+.rd-slots li.out::before{content:"";position:absolute;z-index:1;inset:auto -4px -4px auto;width:48%;height:48%;border-radius:50%;background:var(--d-bg)}
+.rd-slots li.out::after{content:"";position:absolute;z-index:1;inset:auto -1px -1px auto;width:37%;height:37%;background:#fff;-webkit-mask:url(/taggy/landing/clock.svg) center/contain no-repeat;mask:url(/taggy/landing/clock.svg) center/contain no-repeat}
+.dc-face[class*=bot-]::before{content:"";position:absolute;inset:19%;background:url(/taggy/landing/robot.svg) center/contain no-repeat}
+.dc-face.bot-1{background:#5865f2}
+.dc-face.bot-2{background:#e2484c}
+.dc-face.bot-3{background:#f0a020}
+.dc-face.bot-4{background:#35a05c}
+.dc-face.bot-5{background:#e0489a}
+.dc-face.bot-6{background:#737c89}
+/* What the owner finds in the dashboard afterwards, looking the way it does there. */
+/* The dashboard under it. Both of its states take up the same space, so nothing moves when one replaces the other. */
+.rd-dm{image-rendering:auto;display:grid;gap:8px;margin:22px -20px 0;padding:14px 20px 16px;border-top:1px solid #3d3d45;background:#0a0a0a;color:var(--text);font-size:15.5px;line-height:1.4}
+.rd-dm div{grid-area:2/1;display:grid;gap:3px;align-content:start}
+.rd-dm.on .quiet,.rd-dm:not(.on) .entry{visibility:hidden}
+.rd-dm .quiet p{color:var(--muted)}
+.rd-dm p{margin:0;text-wrap:pretty}
+.rd-dm small{color:var(--muted);font-size:14px}
+.rd-side>p{margin:18px 0 0;color:var(--muted);font-size:15px;text-wrap:pretty}
+.rd-table{width:100%;border-collapse:collapse;font-size:15.5px}
+.rd-table caption{padding:0 0 14px;font:600 23px/1.2 var(--display);letter-spacing:-.02em;text-align:start}
+.rd-table thead th{width:18.5%;padding:0 0 8px;font-weight:600}
+.rd-table thead button{transition:none;width:100%;min-height:42px;padding:6px 10px;border-color:transparent;background:none;color:var(--muted);font-size:15px}
+.rd-table thead button:hover{color:var(--text);background:var(--raised)}
+.rd-table thead button[aria-pressed=true]{background:#f2f2f2;border-color:#f2f2f2;color:#16161a}
+.rd-table tbody th{padding:12px 12px 12px 0;border-top:1px solid var(--line);color:var(--muted);font-weight:400;line-height:1.35;text-align:start}
+.rd-table td{border-top:1px solid var(--line);color:var(--faint);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rd-table thead td{border:0}
+.rd-table td.on{background:#17151b;color:var(--text);font-weight:600}
+.rd-table tr:last-child td.on{border-radius:0 0 10px 10px}
+
+/* ---------- fishing ---------- */
+.pond{position:relative;height:clamp(520px,46vw,680px);margin-top:4px;overflow:hidden;background:#0b0620}
+.pond-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.pond-ui{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding-block:34px 26px;pointer-events:none}
+.pond-ui>*{pointer-events:auto}
+.pond-worlds{display:flex;flex-wrap:wrap;gap:8px}
+.pond-worlds button{transition:none;min-height:40px;padding:6px 14px;border-color:#3a3846;background:#0e0d15;color:#d9d2e4;font-size:14.5px}
+.pond-worlds button:hover{background:#24222f;color:#fff}
+.pond-worlds button[aria-pressed=true]{background:#fff;border-color:#fff;color:#1c0a2c}
+.pond-bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px;margin-top:auto}
+.pond-spot{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:12px;width:min(440px,100%);padding:10px;border:1px solid #3a3846;border-radius:12px;background:#0e0d15}
+.pond-spot button{width:44px;height:44px;padding:0;border-color:#3a3846;background:#1a1923}
+.pond-spot button:hover{background:#24222f}.pond-spot button:active{background:#0e0d15}
+.pond-spot b{display:block;color:#fff;font:600 19px/1.25 var(--display)}
+.pond-spot span{display:block;color:#c4bfd0;font-size:14.5px;line-height:1.35;text-wrap:balance}
+.pond-actions{display:flex;flex-wrap:wrap;gap:12px}
+.pond-actions .button:not(.primary){background:#0e0d15;border-color:#3a3846}
+.pond-actions .button:not(.primary):hover{background:#24222f}
+.pond-actions .primary{min-width:132px}
+.pond-actions .bite,.pond-actions .bite:hover{background:#fff;border-color:#fff;color:#1c0a2c}
+.pond-catch{align-self:flex-end;width:min(350px,100%);margin:14px 0}
+.pond-catch:empty{display:none}
+.pond-catch .m-embed{margin:0}
+.pond-catch img{image-rendering:pixelated}
+.pond-canvas{cursor:pointer}
+.pond-catch h5{margin:0 0 4px;font:600 21px/1.25 var(--display);letter-spacing:-.015em}
+.pond-catch .m-embed p{margin:2px 0 0}
+.pond-catch .tally dl{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;margin:6px 0 0}
+.pond-catch .tally dl div{display:flex;justify-content:space-between;gap:10px}
+.pond-catch .tally dt{font-weight:600}.pond-catch .tally dd{margin:0;font-variant-numeric:tabular-nums}
+.pond-catch .best{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid #34343a}
+.pond-catch .best img{width:64px;height:64px;margin:0}
+.pond-catch .best p{color:var(--d-muted);font-size:14.5px}.pond-catch .best b{display:block;color:#fff;font-size:17px}
+.pond-grid button.new img{animation:found .15s step-end}
+@keyframes found{0%{filter:brightness(0) invert(1)}100%{filter:none}}
+.pond-journal{margin-top:clamp(36px,5vw,60px)}
+.pond-journal-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 28px;margin-bottom:18px}
+.pond-journal-head p{margin:0;color:var(--muted);font-size:16px;text-wrap:pretty}
+.pond-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+.pond-grid button{position:relative;min-height:0;aspect-ratio:1;padding:10%;border:1px solid var(--line);border-radius:12px;background:#0a0a0c}
+.pond-grid button:hover,.pond-grid button.on{border-color:#6a5a7c;background:#130e1b}
+.pond-grid img{width:100%;height:auto;image-rendering:pixelated;filter:brightness(0) invert(.2)}
+.pond-grid button.found{border-color:color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 15%,#0a0a0c)}
+.pond-grid button.found img{filter:none}
+.pond-grid .n{position:absolute;inset:auto 7px 5px auto;color:var(--muted);font-size:12px;font-weight:600}
+.lp-wash{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:clamp(56px,7vw,88px);padding-top:clamp(36px,5vw,56px);border-top:1px solid var(--line)}
+.lp-wash p{margin:8px 0 22px;color:var(--muted);font-size:16.5px;max-width:46ch;text-wrap:pretty}
+.lp-washers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,2vw,26px);align-items:center;justify-items:center}
+.lp-washers img{width:min(100%,72px);height:auto;image-rendering:pixelated}
+
+/* ---------- commands ---------- */
+.cm{display:grid;grid-template-columns:264px minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:start}
+.cm-side{position:sticky;top:92px}
+.cm-search span{display:block;margin-bottom:7px;color:var(--text);font-size:15px}
+.lp-section input:focus{box-shadow:none}
+.cm-search input[type=search]{min-height:50px;border-radius:10px;-webkit-appearance:none;appearance:none}
+.cm-groups{display:grid;gap:2px;margin-top:16px}
+.cm-groups button{display:flex;justify-content:space-between;min-height:40px;padding:6px 12px;border-color:transparent;background:none;color:var(--muted);font-size:15.5px;font-weight:500}
+.cm-groups button:hover{background:var(--raised);color:var(--text)}
+.cm-groups button[aria-pressed=true]{background:var(--raised-2);color:var(--text)}
+.cm-groups button span{color:var(--faint);font-variant-numeric:tabular-nums}
+.cm-list{margin:0;padding:0;list-style:none}
+.cm-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 20px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.cm-count{margin:0 0 18px!important}
+.cm-groups button:disabled{opacity:.4}
+.cm-list code{color:var(--lavender);font:500 15px/1.5 var(--mono);overflow-wrap:anywhere}
+.cm-list p{grid-column:1;margin:0;color:var(--text);font-size:16px;text-wrap:pretty}
+.cm-list small{grid-column:1;color:var(--faint);font-size:14px;text-wrap:pretty}
+.cm-list button{grid-column:2;grid-row:1/span 3;min-height:42px;padding:6px 17px}
+.cm-empty{color:var(--muted);font-size:17px}
+
+/* ---------- last call ---------- */
+.lp-cta{--lake:#0e1833;isolation:isolate}
+/* Two rows: the headline and he stand on the dock, the rest is in front of the water. */
+.lp-cta-card{--px:3px;--h:clamp(460px,43vw,620px);--shore:176px;position:relative;display:grid;grid-template:minmax(calc(var(--h)*.43 + 24px),auto) auto/minmax(0,1fr)}
+.lp-cta .lp-perch{grid-area:2/1;--at:76%}
+/* The dock from his fishing game. It comes in from the left edge of the page and ends just past him. */
+.lp-cta-card::before{content:"";grid-area:2/1;position:absolute;inset:calc(-46*var(--px)) calc(24% - 64*var(--px)) auto calc(50% - 50vw);height:calc(104*var(--px));background:url(/taggy/assets/places/dock.png) 100% 0/calc(640*var(--px)) auto repeat-x;image-rendering:pixelated;pointer-events:none}
+.lp-cta-card.live::before{--tall:calc(104*var(--px));animation:lap 2.6s step-end infinite}
+/* His shadow on the planks and his reflection. The reflection is moved by stage.js: it comes up as he comes down. */
+.lp-shade,.lp-water{position:absolute;pointer-events:none;image-rendering:pixelated}
+.lp-shade{left:calc(-26*var(--px));top:0;width:calc(51*var(--px));height:calc(9*var(--px));background:url(/taggy/assets/places/him-shade.png) 0 0/100% auto}
+.lp-water{--tall:calc(39*var(--px));left:calc(-30*var(--px));top:calc(19*var(--px));width:calc(60*var(--px));height:var(--tall);background:url(/taggy/assets/places/him-water.png) 0 0/200% auto}
+.lp-water.back{background-position-x:100%}
+.lp-cta-card.live .lp-water{animation:lap 2.6s step-end infinite}
+/* The other side of the lake, where one house still has its lights on. It stands beside him; where the page is narrow it stands to his left. */
+.lp-cta-card .lp-night{--him-x:calc(50vw + .26*min(1176px,100vw - 64px));--house:calc(var(--him-x) + min(67*var(--px),24vw - 22px));--mid:calc(var(--house) - 467*var(--px));--line:calc(var(--h)*.43 + 24px + var(--air) - 13*var(--px));grid-area:2/1;inset:calc(-13*var(--px) - var(--line)) calc(50% - 50vw) 0;height:auto}
+.lp-cta-card .lp-night::before{--tall:calc(145*var(--px));height:var(--tall);background:url(/taggy/assets/places/home-stars.png) var(--mid) 0/calc(640*var(--px)) auto repeat-x}
+.lp-cta-card .lp-night::after{--tall:calc(150*var(--px));top:calc(var(--line) - 66*var(--px));height:var(--tall);background:url(/taggy/assets/places/home-shore.png) var(--mid) 0/calc(640*var(--px)) auto repeat-x;box-shadow:0 var(--tall) var(--lake),0 calc(2*var(--tall)) var(--lake)}
+.lp-cta::after{background-position-x:calc(50% + 610px)}
+.lp-cta-card h2{grid-area:1/1;align-self:end;max-width:62%;margin:0 0 calc(9*var(--px));font-size:clamp(46px,7.6vw,104px);letter-spacing:-.05em;line-height:.96}
+.lp-cta-side{grid-area:2/1;position:relative;z-index:4;max-width:44ch;padding:calc(9*var(--px) + 44px) 0 var(--shore)}
+.lp-cta-side p{color:#b9b4c6;font-size:17px;margin:0;text-wrap:pretty}
+.lp-cta-side .lp-actions{margin-top:24px}
+
+/* ---------- smaller screens ---------- */
+@media(max-width:1180px){
+ .lp-scene,.lp-scene.wide{grid-column:span 6}.dc{--beside:10}.dc,.lp-scene[data-scene] .dc{height:auto;min-height:calc(462px + 42*var(--px))}
+}
+@media(max-width:1080px){
+ .rd-arena{--beside:10}
+ .tc{grid-template-columns:200px minmax(0,1fr)}.tc-people{display:none}
+ .rd{grid-template-columns:minmax(0,1fr)}.pond-grid{grid-template-columns:repeat(9,minmax(0,1fr))}
+}
+/* A phone held sideways is wide enough for the big layout, only smaller: words on the left, he on the right, both on the first screen. */
+@media(min-width:600px) and (max-width:960px) and (max-height:500px){
+ .lp-hero{--him:330px;--top:calc(var(--him)*.43 + 18px);--words:14px}
+ .lp-hero-grid{grid-template-columns:minmax(0,1fr) 300px;gap:32px}
+ .lp-hero h1{margin-bottom:12px}.lp-wordmark{width:min(290px,100%)}.lp-lead{font-size:16px}.lp-hero .lp-actions{margin-top:18px}
+ .lp-him::before,.lp-him::after{display:none}
+}
+@media(max-width:960px) and (min-height:501px),(max-width:599px){
+ .lp-hero{padding-top:78px}
+ .lp-hero-copy{position:relative;z-index:4;margin-top:0}
+ .lp-hero-grid{grid-template-columns:minmax(0,1fr)}
+ .lp-him{--him:clamp(420px,(94svh - 452px)/.43,560px);position:relative;margin:calc(var(--him)*.43 + 16px) auto 0;width:min(384px,100%)}
+ /* here the words come first: the moon stays above them, and the lake moves down to him. He sits in front of the far shore, with one lit cabin at his side. */
+ .lp-night{inset:0 0 auto;height:92px}
+ .lp-hero>.lp-night::after{inset:12px 26px auto auto;width:70px;height:70px;background:url(/taggy/assets/places/moon.png) 0 0/100% auto;box-shadow:none;animation:none}
+ .lp-him .lp-night{--mid:calc(50% - 747px);--line:calc(var(--him)*.43 - 20px);display:block;inset:calc(var(--him)*-.43 - 16px) calc(50% - 50vw) calc(var(--foot)*-1);height:auto}
+ .lp-him::before,.lp-him::after{display:none}
+ .lp-hero-grid{gap:0}
+ /* the headline first, then he, then the rest below his reflection */
+ .lp-cta-card{--h:460px;grid-template-rows:auto auto}.lp-cta-card .lp-night{--house:max(var(--him-x) - 136*var(--px),34px);--line:calc(var(--h)*.43 + 60px + var(--air) - 13*var(--px))}.lp-cta-card .lp-night::before{top:var(--air)}.lp-cta-card h2{max-width:none;margin-bottom:calc(var(--h)*.43 + 60px)}.lp-cta-side{padding-top:calc(60*var(--px))}
+}
+@media(max-width:960px){
+ .lp-more,.lp-wash{grid-template-columns:minmax(0,1fr)}.lp-lead{max-width:56ch}
+ .cm{grid-template-columns:minmax(0,1fr)}.cm-side{position:static}.cm-groups{display:flex;flex-wrap:wrap;gap:6px}.cm-groups button{border-color:var(--line);gap:9px}
+}
+/* keeps the moon clear of the buttons at the top, and his legs clear of the row at the bottom */
+@media(min-width:761px) and (max-width:1100px){.pond{height:540px}.pond-ui{padding-top:14px}.pond-bar{flex-wrap:nowrap}.pond-spot{flex:0 1 440px}.pond-actions{flex:none;flex-wrap:nowrap}.tc-stage .lp-perch{--at:calc(100% - 130px)}}
+@media(max-width:760px){
+ .lp-scene,.lp-scene.wide{grid-column:1/-1}
+ .lp-cta-card{--px:2px;--h:420px}.lp-cta-card::before{right:calc(28% - 64*var(--px))}.lp-cta .lp-perch{--at:72%}.lp-cta-card .lp-night{--him-x:calc(50vw + .22*(100vw - 2*clamp(18px,5vw,32px)))}
+ .dc,.lp-scene[data-scene] .dc{min-height:calc(410px + 42*var(--px))}
+ #try h2,#try .lp-intro,#raids h2,#raids .lp-intro,.lp-cta h2{position:relative;z-index:4}
+ #try h2,#try .lp-intro,#raids h2,#raids .lp-intro{max-width:none}
+ #try .lp-intro,#raids .lp-intro{margin-bottom:232px}
+ .tc-stage .lp-perch,.rd-stage .lp-perch{--at:72%;--h:420px}
+ .tc-stage{--tall:clamp(400px,100svh - 322px,620px)}
+ .tc{grid-template-columns:minmax(0,1fr);margin-inline:calc(clamp(18px,5vw,32px)*-1 + 8px)}
+ .tc-side{display:none}
+ .tc-tabs{display:flex;gap:4px;flex:0 0 auto;padding:30px 10px 8px;border-bottom:1px solid var(--d-line);overflow-x:auto;scrollbar-width:none}
+ .dcx .tc-tabs button{flex:none;gap:4px;min-height:36px;padding:6px 11px;border:0;border-radius:8px;background:none;color:var(--d-muted);font-size:14.5px}
+ .tc-tabs button[aria-current=true]{background:var(--d-on);color:var(--d-strong)}
+ .tc-tabs .badge{margin-inline-start:4px;min-width:17px;padding:0 4px;border-radius:9px;background:#da3e44;color:#fff;font-size:11.5px;line-height:17px;text-align:center}
+ .tc-head{display:none}
+ .m{padding-inline:13px 14px;gap:0 12px}
+ .m-note{margin-inline:13px}
+ .tc-tries{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(clamp(18px,5vw,32px)*-1);padding:2px clamp(18px,5vw,32px) 10px;scrollbar-width:none}
+ .tc-tries button{flex:none}
+ .pond-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .pond{height:auto;min-height:680px}.pond-ui{min-height:680px;padding-block:28px 24px}
+ .pond-worlds{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(clamp(18px,5vw,32px)*-1);padding-inline:clamp(18px,5vw,32px);scrollbar-width:none}.pond-worlds button{flex:none}
+ .pond,.pond-ui{min-height:700px}.pond-catch{margin:10px 0 0}.pond-catch .best{margin-top:8px;padding-top:8px}.pond-catch .best img{width:44px;height:44px}
+ .pond-actions{width:100%}.pond-actions .button{flex:1;white-space:nowrap;padding-inline:12px}
+ .rd-slots{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+ .rd-top{flex-wrap:wrap}
+ .lp-hero .lp-actions .button{flex:1 1 auto;padding-inline:16px;white-space:nowrap}
+}
+@media(max-height:500px) and (min-width:600px){.pond-catch:not(:empty){width:300px;margin-top:auto}.pond-catch:not(:empty)+.pond-bar{margin-top:0}.pond-bar{flex-wrap:nowrap}.pond-spot{flex:0 1 440px}.pond-actions{flex-wrap:nowrap;width:auto}.pond-actions .button{flex:none;white-space:nowrap}}
+@media(max-width:600px){
+ .dc,.rd-arena{--px:2px;--sky:30;--beside:9}.dc,.lp-scene[data-scene] .dc{min-height:calc(410px + 44*var(--px))}
+ .rd-slots{row-gap:12px}.rd-count{order:-1;flex:1 0 100%}.rd-top .button{width:100%}
+ .rd-dm{gap:6px;margin-top:20px;font-size:14.5px}.rd-dm small{font-size:13.5px}
+}
+@media(max-width:480px){.rd-count{display:grid;align-content:center;min-height:2.6em}.lp-more div{grid-template-columns:minmax(0,1fr)}.dc-window{font-size:15px}.dc-chat{padding:15px 14px}.dc-fields{column-gap:20px}.rd-table{font-size:14px}.rd-table tbody th{padding-inline-end:6px}.rd-table thead button{font-size:13.5px;padding-inline:5px}.m-embed .fields .in{grid-column:span 6}}
+@media(prefers-reduced-motion:reduce){.lp-night.live::before,.lp-night.live::after,.lp-night.live+.lp-wrap .lp-him::after,.lp-cta-card.live::before,.lp-cta-card.live .lp-water{animation:none}.lp-taggy,.lp-taggy .bubble{transition:none}.dots i,.pond-grid button.new img{animation:none}}
+
+/* The studio's logo has air around it, so it is pulled in to sit level with the words. */
+body:not(.signed-in) .studio-credit img{width:84px;height:63px;margin:-20px -6px}
