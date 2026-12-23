@@ -674,219 +674,71 @@
   var label = document.getElementById('musicLabel');
   if (!btn) return;
 
-  var ctx = null, master = null, filter = null, convolver = null, wetGain = null, sub = null;
-  var voices = [], chordTimer = null, chimeTimer = null, chordIndex = 0, playing = false;
+  // The song. To change it, put another file in /music and use its name here.
+  // It goes through Web Audio, not an <audio> tag: iPhones only play a tag from servers
+  // that can send a file in pieces, and this one always sends it whole.
+  var SONG = '/music/weightless.mp3', VOLUME = 0.4;
+  var ctx = null, master = null, source = null, song = null, loading = null;
+  var playing = false, startedAt = 0, position = 0;
 
-  // Six ordinary diatonic chords in a major key, in a vi-IV-I-V-iii-ii
-  // circular motion - a generic, widely-used progression shape, not a
-  // transcription of any specific piece. Five voices each so every voice has
-  // somewhere to glide to on the next chord; chord[0] doubles as the root the
-  // sub-bass oscillator follows, an octave down.
-  var CHORDS = [
-    [110.00, 130.81, 164.81, 196.00, 246.94], // Am9
-    [87.31,  110.00, 130.81, 164.81, 220.00], // Fmaj7
-    [130.81, 164.81, 196.00, 246.94, 293.66], // Cmaj9
-    [98.00,  123.47, 146.83, 164.81, 196.00], // G6
-    [82.41,  98.00,  123.47, 146.83, 196.00], // Em7
-    [73.42,  87.31,  110.00, 130.81, 164.81], // Dm9
-  ];
-
-  // The sparse melody notes are only ever drawn from the chord currently
-  // playing (plus its octave), so whatever plays always sits inside the
-  // harmony instead of being able to clash with it.
-  function chimePoolFor(chord) {
-    return chord.concat(chord.map(function (f) { return f * 2; }));
-  }
-
-  // A generated impulse response - a burst of noise shaped into a decay curve
-  // - rather than a recorded or borrowed one, so the warmth comes from an
-  // algorithm, not an asset.
-  function makeReverbImpulse(seconds, decay) {
-    var rate = ctx.sampleRate;
-    var length = Math.floor(rate * seconds);
-    var buf = ctx.createBuffer(2, length, rate);
-    for (var ch = 0; ch < 2; ch++) {
-      var data = buf.getChannelData(ch);
-      for (var i = 0; i < length; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
-      }
-    }
-    return buf;
-  }
-
-  // Every 24s, glide all five pad voices - and the sub-bass an octave under
-  // the new root - to the next chord over 4 seconds. This is the actual fix
-  // for "is it just the same thing over and over": the first version was one
-  // fixed chord forever; this cycles through six in a real progression shape.
-  function scheduleChordChange() {
-    chordTimer = setTimeout(function () {
-      chordIndex = (chordIndex + 1) % CHORDS.length;
-      var chord = CHORDS[chordIndex];
-      var now = ctx.currentTime;
-      voices.forEach(function (v, i) {
-        v.osc.frequency.cancelScheduledValues(now);
-        v.osc.frequency.setValueAtTime(v.osc.frequency.value, now);
-        v.osc.frequency.exponentialRampToValueAtTime(chord[i], now + 4);
+  function load() {
+    if (!loading) {
+      loading = fetch(SONG).then(function (answer) {
+        if (!answer.ok) throw new Error('song: ' + answer.status);
+        return answer.arrayBuffer();
       });
-      if (sub) {
-        sub.frequency.cancelScheduledValues(now);
-        sub.frequency.setValueAtTime(sub.frequency.value, now);
-        sub.frequency.exponentialRampToValueAtTime(chord[0] / 2, now + 4);
-      }
-      scheduleChordChange();
-    }, 24000);
+      loading.catch(function () { loading = null; });
+    }
+    return loading;
   }
 
-  // A soft plucked note - or occasionally two, a third or fifth apart - at a
-  // random, irregular interval. The "warm piano over a pad" ambient-game-music
-  // feel. Deliberately not built from any actual melody: which note plays is
-  // picked at random from the current chord each time, so it's generative,
-  // not a transcription of anything.
-  function scheduleChime() {
-    chimeTimer = setTimeout(function () {
-      playChime();
-      if (Math.random() < 0.3) {
-        setTimeout(playChime, 90 + Math.random() * 60);
-      }
-      scheduleChime();
-    }, 2800 + Math.random() * 4200);
-  }
-
-  function playChime() {
-    var pool = chimePoolFor(CHORDS[chordIndex]);
-    var f = pool[Math.floor(Math.random() * pool.length)];
-    var now = ctx.currentTime;
-
-    var osc = ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.value = f;
-
-    var g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.085, now + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
-
-    osc.connect(g);
-    g.connect(filter);
-    osc.start(now);
-    osc.stop(now + 2.8);
+  // Runs once sound is allowed, so nobody downloads the song without hearing it.
+  function begin() {
+    var mine = ctx;
+    if (!mine || source || mine.state !== 'running') return;
+    var ready = song ? Promise.resolve(song) : load().then(function (bytes) {
+      return new Promise(function (done, failed) { mine.decodeAudioData(bytes.slice(0), done, failed); });
+    });
+    ready.then(function (buffer) {
+      song = buffer;
+      if (ctx !== mine || source) return;
+      source = mine.createBufferSource();
+      source.buffer = song; source.loop = true;
+      source.connect(master);
+      source.start(0, position);
+      startedAt = mine.currentTime - position;
+      master.gain.setValueAtTime(0.0001, mine.currentTime);
+      master.gain.linearRampToValueAtTime(VOLUME, mine.currentTime + 1.5);
+      paint();
+    }).catch(function () { if (ctx === mine) setPlaying(false); });
   }
 
   function start() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
-    ctx.onstatechange = paint;
-
     master = ctx.createGain();
     master.gain.value = 0.0001;
     master.connect(ctx.destination);
-    master.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 3);
-
-    filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 1100;
-    filter.Q.value = 0.3;
-
-    var dryGain = ctx.createGain();
-    dryGain.gain.value = 0.75;
-    filter.connect(dryGain);
-    dryGain.connect(master);
-
-    convolver = ctx.createConvolver();
-    convolver.buffer = makeReverbImpulse(2.8, 2.0);
-    wetGain = ctx.createGain();
-    wetGain.gain.value = 0.36;
-    filter.connect(convolver);
-    convolver.connect(wetGain);
-    wetGain.connect(master);
-
-    // A short, quiet slapback delay alongside the reverb - the "shimmer" that
-    // makes a pad feel wide and considered rather than just wet. Low feedback
-    // so it decays in two or three repeats instead of smearing into noise.
-    var delay = ctx.createDelay(1.0);
-    delay.delayTime.value = 0.34;
-    var feedback = ctx.createGain();
-    feedback.gain.value = 0.22;
-    var delayMix = ctx.createGain();
-    delayMix.gain.value = 0.16;
-    filter.connect(delay);
-    delay.connect(feedback);
-    feedback.connect(delay);
-    delay.connect(delayMix);
-    delayMix.connect(master);
-
-    // A quiet sine an octave under the root - the "grounding" a pad needs to
-    // feel warm rather than thin. Follows the root down as the chord changes.
-    sub = ctx.createOscillator();
-    sub.type = 'sine';
-    sub.frequency.value = CHORDS[0][0] / 2;
-    var subGain = ctx.createGain();
-    subGain.gain.value = 0.05;
-    sub.connect(subGain);
-    subGain.connect(master);
-    sub.start();
-
-    chordIndex = 0;
-    voices = CHORDS[0].map(function (f, i) {
-      var osc = ctx.createOscillator();
-      osc.type = (i % 2 === 0) ? 'sine' : 'triangle';
-      osc.frequency.value = f;
-      osc.detune.value = Math.random() * 6 - 3;
-
-      var g = ctx.createGain();
-      var base = 0.4 / CHORDS[0].length;
-      g.gain.value = base;
-
-      var lfo = ctx.createOscillator();
-      lfo.frequency.value = 0.04 + Math.random() * 0.05;
-      var lfoGain = ctx.createGain();
-      lfoGain.gain.value = base * 0.45;
-      lfo.connect(lfoGain);
-      lfoGain.connect(g.gain);
-      lfo.start();
-
-      osc.connect(g);
-      if (ctx.createStereoPanner) {
-        var pan = ctx.createStereoPanner();
-        pan.pan.value = (i / (CHORDS[0].length - 1)) * 1.5 - 0.75;
-        g.connect(pan);
-        pan.connect(filter);
-      } else {
-        g.connect(filter);
-      }
-      osc.start();
-      return { osc: osc, gain: g, lfo: lfo };
-    });
-
-    scheduleChordChange();
-    scheduleChime();
+    ctx.onstatechange = function () { begin(); paint(); };
+    begin();
   }
 
   function stop() {
     if (!ctx) return;
-    clearTimeout(chordTimer);
-    clearTimeout(chimeTimer);
-    chordTimer = null;
-    chimeTimer = null;
-
-    var now = ctx.currentTime;
-    var closingCtx = ctx;
+    var now = ctx.currentTime, closing = ctx;
+    if (source) position = (now - startedAt) % song.duration;   // it goes on from here next time
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(master.gain.value, now);
-    master.gain.linearRampToValueAtTime(0.0001, now + 1.1);
-    setTimeout(function () {
-      try { closingCtx.close(); } catch (e) {}
-    }, 1300);
-
-    ctx = null;
-    voices = [];
-    sub = null;
+    master.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+    closing.onstatechange = null;
+    setTimeout(function () { try { closing.close(); } catch (e) {} }, 500);
+    ctx = null; source = null;
   }
 
   // The label and the bars say what you can hear, not what the page would like to play.
   function paint() {
-    var on = !!(playing && ctx && ctx.state === 'running');
+    var on = !!(playing && ctx && source && ctx.state === 'running');
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     label.textContent = on ? 'Music on' : 'Music off';
@@ -899,49 +751,28 @@
     paint();
   }
 
-  btn.addEventListener('click', function () { setPlaying(!btn.classList.contains('on')); });
+  btn.addEventListener('click', function () { setPlaying(!(playing && ctx && ctx.state === 'running')); });
 
-  // Tab hidden for a while - stop synthesising rather than run an inaudible
-  // engine in a background tab indefinitely.
+  // Tab hidden: stop the music.
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && playing) setPlaying(false);
   });
 
-  // Browsers refuse to let any page produce sound before the visitor has
-  // interacted with it at all - that's an anti-annoyance policy the browser
-  // itself enforces, not something a website can code around.
-  //
-  // The first version of this tried to build the whole audio graph at page
-  // load and just call ctx.resume() from the first gesture. That works on
-  // desktop Chrome/Firefox, but not reliably on mobile Safari - WebKit does
-  // not treat "a context built outside a gesture, resumed inside one" as
-  // equivalent to "built inside a gesture", so resume() can silently do
-  // nothing. This is why the ambient sound never actually started on mobile.
-  //
-  // Fixed by trying immediately (some desktop browsers allow it outright),
-  // and if that leaves the context suspended, discarding it and rebuilding
-  // the entire graph from scratch inside the first real gesture's own call
-  // stack - not just resuming the old one.
-  function autoStart() {
-    playing = true;
-    start();
-    paint();
-
-    if (!ctx || ctx.state === 'suspended') {
-      var beginOnGesture = function (event) {
-        document.removeEventListener('pointerdown', beginOnGesture);
-        document.removeEventListener('keydown', beginOnGesture);
-        document.removeEventListener('touchstart', beginOnGesture);
-        if (!playing || btn.contains(event.target)) return;   // switched off already, or the button does it itself
-        stop();                 // discard whatever start() partially built
-        start();                // rebuild fresh, inside this real gesture
-      };
-      document.addEventListener('pointerdown', beginOnGesture, { once: true });
-      document.addEventListener('keydown', beginOnGesture, { once: true });
-      document.addEventListener('touchstart', beginOnGesture, { once: true });
-    }
+  // Browsers only allow sound after the visitor has clicked or typed. If it is refused at first,
+  // everything is built again inside that first click, because iPhones do not accept an older one.
+  playing = true;
+  start();
+  paint();
+  if (ctx && ctx.state !== 'running') {
+    var names = ['pointerdown', 'keydown', 'touchstart'];
+    var beginOnGesture = function (event) {
+      names.forEach(function (name) { document.removeEventListener(name, beginOnGesture); });
+      if (!playing || source || btn.contains(event.target)) return;   // switched off already, or the button does it itself
+      stop();
+      start();
+    };
+    names.forEach(function (name) { document.addEventListener(name, beginOnGesture); });
   }
-  autoStart();
 })();
 </script>
 </body>
