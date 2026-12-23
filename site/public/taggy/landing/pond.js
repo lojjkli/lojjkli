@@ -244,7 +244,7 @@ export function createPond(canvas, { onBite }) {
     poke(at) {
       const x = at[0] / scale - seat[0], y = at[1] / scale;
       if (calm.matches || x < HIM.w * 0.12 || x > HIM.w * 0.48 || y < seat[1] || y > deck + 10) return false;
-      taggy.react(['hop', 'spin', 'no', 'start'][pokes++ % 4]); return true;
+      taggy.react(['hop', 'cheer', 'no', 'start'][pokes++ % 4]); return true;
     },
     /** Resolves when the fish is out of the water. */
     reel() { if (state !== 'bite') return Promise.resolve(); if (calm.matches) { become('hold'); draw(0); return Promise.resolve(); } become('pull'); return new Promise(done => { finish = done; setTimeout(() => { if (finish === done) { finish = null; done(); } }, 2500); }); },

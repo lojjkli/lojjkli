@@ -96,9 +96,6 @@
   .previewer:not(.ready) .pv-floor,.previewer:not(.started) .pv-compass{visibility:hidden}
   .pv-head{position:absolute;top:28px;left:30px;right:120px;pointer-events:none}
   .pv-name{font:600 1.22rem/1.25 var(--display);letter-spacing:-.015em}
-  .pv-by{color:var(--faint);font-size:.88rem;line-height:1.5;margin-top:3px}
-  .pv-by a{pointer-events:auto;white-space:nowrap;color:var(--dim);text-decoration:underline;text-decoration-color:#4a4a4a;text-underline-offset:3px}
-  .pv-by a:hover{color:var(--text)}
   .pv-compass{position:absolute;top:22px;right:24px;width:84px;height:84px;pointer-events:none;font:600 9px var(--mono)}
   .pv-compass line{stroke-width:2}
   .pv-compass text{fill:#0a0a0a;text-anchor:middle;dominant-baseline:central}
@@ -292,7 +289,7 @@
   footer nav a{transition:color .2s}
   footer nav a:hover{color:var(--text)}
   footer .logo{color:var(--text)}
-  @media(pointer:coarse){.logo,footer nav a{min-height:44px} footer nav a{display:inline-flex;align-items:center} footer nav{gap:0 24px} .pv-by a,.note a{padding-block:12px;margin-block:-12px}}
+  @media(pointer:coarse){.logo,footer nav a{min-height:44px} footer nav a{display:inline-flex;align-items:center} footer nav{gap:0 24px} .note a{padding-block:12px;margin-block:-12px}}
 
   .music-toggle{position:fixed;right:20px;bottom:20px;z-index:40;display:flex;align-items:center;gap:9px;min-height:40px;padding:0 15px 0 12px;border:1px solid var(--line-bright);border-radius:999px;background:rgba(10,10,10,.88);color:var(--dim);font:500 .86rem var(--body);cursor:pointer;transition:color .2s}
   .music-toggle:hover{color:var(--text)}
@@ -402,7 +399,6 @@
         <div class="pv-split" data-split role="slider" tabindex="0" aria-label="Line between the finished look and what is underneath" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4 1.8 8l3.7 4M10.5 4l3.7 4-3.7 4"/></svg></span></div>
         <div class="pv-head">
           <p class="pv-name" data-name>Stylized Emerald Sword</p>
-          <p class="pv-by">By <a data-by href="https://sketchfab.com/3d-models/stylized-emerald-sword-c6915bc3d1d84b2fbd17d1ea1706df73" target="_blank" rel="noopener">Agustín Hönnun</a>, <a data-licence href="https://sketchfab.com/licenses" target="_blank" rel="noopener">Sketchfab license</a></p>
         </div>
         <svg class="pv-compass" viewBox="0 0 80 80" aria-hidden="true"><g><line data-spoke="x" x1="40" y1="40" x2="40" y2="40" stroke="#ff4a5f"/><line data-spoke="y" x1="40" y1="40" x2="40" y2="40" stroke="#8fd42a"/><line data-spoke="z" x1="40" y1="40" x2="40" y2="40" stroke="#4aa3ff"/><g data-axis="x+" fill="#ff4a5f"><circle r="8.5"/><text>X</text></g><g data-axis="x-"><circle r="6" fill="#ff4a5f" fill-opacity=".28" stroke="#ff4a5f" stroke-opacity=".7"/></g><g data-axis="y+" fill="#8fd42a"><circle r="8.5"/><text>Y</text></g><g data-axis="y-"><circle r="6" fill="#8fd42a" fill-opacity=".28" stroke="#8fd42a" stroke-opacity=".7"/></g><g data-axis="z+" fill="#4aa3ff"><circle r="8.5"/><text>Z</text></g><g data-axis="z-"><circle r="6" fill="#4aa3ff" fill-opacity=".28" stroke="#4aa3ff" stroke-opacity=".7"/></g></g></svg>
         <div class="pv-foot">

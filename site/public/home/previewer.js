@@ -2,13 +2,12 @@
 // To add a model: put the .glb in /models, a line in MODELS, its two pictures in /renders, and a button in the page.
 import { calm } from './calm.js';
 
-const CC = ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], STANDARD = ['Sketchfab license', 'https://sketchfab.com/licenses'];
 // lean: how the sword is tilted at the start.
 const MODELS = {
-  emerald: { lean: '157deg 0deg 0deg', name: 'Stylized Emerald Sword', by: 'Agustín Hönnun', page: 'https://sketchfab.com/3d-models/stylized-emerald-sword-c6915bc3d1d84b2fbd17d1ea1706df73', licence: STANDARD, verts: '27,166', triangles: '43,598' },
-  crystal: { lean: '0deg 68deg 90deg', name: 'Shattered Crystal Sword', by: 'Julien Schoots', page: 'https://sketchfab.com/3d-models/shattered-crystal-sword-24dd0362309142729ad5e8d222724b20', licence: CC, verts: '3,243', triangles: '2,219' },
-  sword: { lean: '112deg 0deg 0deg', name: 'Longsword', by: 'coin911', page: 'https://sketchfab.com/3d-models/sword-d6944e586ade41b9b75c8ca03d1e1400', licence: CC, verts: '49,883', triangles: '122,008' },
-  utrm: { lean: '17deg 0deg 0deg', name: 'UTRM 3.0 Sword', by: 'Elite Big Speakerman', page: 'https://sketchfab.com/3d-models/utrm-30-sword-c5e916012bac41feac8330dade4b02e2', licence: CC, verts: '4,253', triangles: '3,968' },
+  emerald: { lean: '157deg 0deg 0deg', name: 'Stylized Emerald Sword', verts: '27,166', triangles: '43,598' },
+  crystal: { lean: '0deg 68deg 90deg', name: 'Shattered Crystal Sword', verts: '3,243', triangles: '2,219' },
+  sword: { lean: '112deg 0deg 0deg', name: 'Longsword', verts: '49,883', triangles: '122,008' },
+  utrm: { lean: '17deg 0deg 0deg', name: 'UTRM 3.0 Sword', verts: '4,253', triangles: '3,968' },
 };
 const VIEWER = 'https://cdnjs.cloudflare.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js';
 const MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'specularMap', 'specularColorMap', 'specularIntensityMap', 'alphaMap', 'lightMap'];
@@ -35,7 +34,6 @@ export function createPreviewer(root) {
     current = name; ready = false; touched = false; right.length = 0; root.classList.toggle('broken', dead); if (!flat && !dead) say('Loading');
     poster.src = `/renders/start-${name}.webp`; poster.alt = model.name;
     find('name').textContent = model.name; find('verts').textContent = model.verts; find('triangles').textContent = model.triangles;
-    const by = find('by'), licence = find('licence'); by.textContent = model.by; by.href = model.page; [licence.textContent, licence.href] = model.licence;
     for (const button of picks) button.setAttribute('aria-pressed', String(button.dataset.model === name));
     // The old sword stays until the new picture is there, so it never jumps back to its start.
     poster.decode().catch(() => {}).then(() => {

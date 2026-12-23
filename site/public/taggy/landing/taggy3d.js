@@ -112,7 +112,7 @@ const REACTIONS = {
   think: [1.5, (t, p) => { const k = bump(t) ** 0.4; p.headRoll += 0.16 * k; p.headPitch -= 0.14 * k; }],
   // He crouches, leaves fast, is slow only at the very top, and gives when he lands.
   hop: [0.72, (t, p) => { const up = clamp((t - 0.16) / 0.66, 0, 1), air = 4 * up * (1 - up); p.lift += air * 0.62; p.arms += air * 1.7; p.legs += air * 0.5; p.squash -= bump(t / 0.2) * 0.16 + bump((t - 0.82) / 0.18) * 0.16; }],
-  spin: [1.05, (t, p) => { p.lift += bump(t) * 0.5; p.headYaw += ease(t) * Math.PI * 2; p.arms += bump(t) * 1.1; }],
+  spin: [1.05, (t, p) => { p.lift += bump(t) * 0.5; p.yaw += ease(t) * Math.PI * 2; p.arms += bump(t) * 1.1; }],
   cheer: [1.9, (t, p) => { const k = Math.min(1, t * 7) * Math.min(1, (1 - t) * 6); p.arms += 2.45 * k + Math.sin(t * 34) * 0.13 * k; const up = (t * 6) % 1; p.lift += 4 * up * (1 - up) * 0.28 * k; p.headPitch -= 0.13 * k; }],
   wave: [2, (t, p) => { const k = Math.min(1, t * 6) * Math.min(1, (1 - t) * 6); p.armRight += 2.5 * k; p.waveRight += Math.sin(t * Math.PI * 9) * 0.34 * k; p.headRoll -= 0.09 * k; }],
   scrub: [1.05, (t, p) => { const k = bump(t) ** 0.35; p.armLeft += 0.5 * k; p.armRight += 0.5 * k; p.reach += 1.15 * k; p.swing += Math.sin(t * Math.PI * 8) * 0.26 * k; p.headPitch += 0.13 * k; }],
