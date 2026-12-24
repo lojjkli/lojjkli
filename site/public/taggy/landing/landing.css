@@ -458,7 +458,6 @@ body:not(.signed-in) footer a:hover{color:var(--text)}
 .lp-shade,.lp-water{position:absolute;pointer-events:none;image-rendering:pixelated}
 .lp-shade{left:calc(-26*var(--px));top:0;width:calc(51*var(--px));height:calc(9*var(--px));background:url(/taggy/assets/places/him-shade.png) 0 0/100% auto}
 .lp-water{--tall:calc(39*var(--px));left:calc(-30*var(--px));top:calc(19*var(--px));width:calc(60*var(--px));height:var(--tall);background:url(/taggy/assets/places/him-water.png) 0 0/200% auto}
-.lp-water.back{background-position-x:100%}
 .lp-cta-card.live .lp-water{animation:lap 2.6s step-end infinite}
 /* The other side of the lake, where one house still has its lights on. It stands beside him; where the page is narrow it stands to his left. */
 .lp-cta-card .lp-night{--him-x:calc(50vw + .26*min(1176px,100vw - 64px));--house:calc(var(--him-x) + min(67*var(--px),24vw - 22px));--mid:calc(var(--house) - 467*var(--px));--line:calc(var(--h)*.43 + 24px + var(--air) - 13*var(--px));grid-area:2/1;inset:calc(-13*var(--px) - var(--line)) calc(50% - 50vw) 0;height:auto}

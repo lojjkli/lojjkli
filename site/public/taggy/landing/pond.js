@@ -24,7 +24,7 @@ export function createPond(canvas, { onBite }) {
   let W = 0, H = 0, scale = 3, horizon = 0, end = 0, deck = 0, spot = null, place, mirror, image, pixels, old = null, dissolve = 1;
   let glints = [], bits = [], shadows = [], dock, lamp, seat = [0, 0], tip = [0, 0], caught = 0;
   let state = 'idle', since = 0, clock = 0, line = null, drops = [], rings = [], held = null, visible = false, frameId = 0, last = 0, bucketHop = 0, finish = null, waited = 0, first = true, pokes = 0;
-  Object.assign(taggy, { sitting: true, holdingRod: true, yaw: 0.52, units: HIM.h / HIM.unit, centre: HIM.centre });
+  Object.assign(taggy, { sitting: true, holdingRod: true, yaw: 0.52, rest: 0, units: HIM.h / HIM.unit, centre: HIM.centre });
 
   // --- fish pictures: they are drawn on a 32 x 32 grid, so that is the size used here ---
   const sprites = new Map();

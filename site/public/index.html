@@ -140,11 +140,10 @@
   .sec-head{margin-bottom:clamp(30px,4vw,52px)}
   .sec-head p{color:var(--dim);max-width:56ch;margin-top:14px}
 
-  .about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px var(--gap);align-items:center}
-  .about h2{margin-bottom:26px}
-  .faces{aspect-ratio:1/.92;border-radius:18px;background:#000;box-shadow:inset 0 0 0 1px #1d1d1d;overflow:hidden}
-  .faces svg{display:block;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .about p{color:var(--dim);font-size:clamp(1.12rem,1.6vw,1.32rem);line-height:1.6;max-width:56ch}
+  .about-head{display:flex;align-items:center;gap:24px;margin-bottom:30px}
+  .avatar{width:104px;height:104px;border-radius:22px;overflow:hidden;border:1px solid var(--line-bright);flex:none;background:#050505}
+  .avatar svg{width:100%;height:100%;display:block}
+  .about p{color:var(--dim);font-size:clamp(1.12rem,1.6vw,1.32rem);line-height:1.6;max-width:66ch}
   .about p+p{margin-top:20px}
   .about p strong{color:var(--text);font-weight:600}
 
@@ -163,6 +162,7 @@
   .visual>img,.visual>picture>img{width:100%;height:auto;border-radius:18px}
   .project h3.word{line-height:0}
   .project h3.word img{width:min(270px,70%);height:auto;margin-left:-6px}
+  .project h3.flush img{margin:0 0 6px}
   .taggy-visual{display:block;position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:#0b1030 url(/renders/taggy-pond.png) center/cover;image-rendering:pixelated}
   @media (min-width:740px) and (max-width:880px){.taggy-visual{background-image:url(/renders/taggy-pond-tablet.png)}}
   @media (max-width:520px){.taggy-visual{background-image:url(/renders/taggy-pond-phone.png)}}
@@ -184,6 +184,14 @@
   .sc-hair{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 9px #000;background:linear-gradient(#ff3b30,#ff3b30) 50% 50%/3px 3px no-repeat,linear-gradient(#000,#000) 50% 0/1.5px 45% no-repeat,linear-gradient(#000,#000) 50% 100%/1.5px 45% no-repeat,linear-gradient(#000,#000) 0 50%/45% 1.5px no-repeat,linear-gradient(#000,#000) 100% 50%/45% 1.5px no-repeat,linear-gradient(#000,#000) 0 50%/20% 4px no-repeat,linear-gradient(#000,#000) 100% 50%/20% 4px no-repeat,linear-gradient(#000,#000) 50% 100%/4px 20% no-repeat}
   .sc-note{color:var(--faint);font-size:.95rem;margin-top:12px;min-height:1.65em}
   @media(max-width:680px){.sc-note{min-height:3.3em}}
+
+  .old{display:grid;grid-template-columns:minmax(0,300px) minmax(0,56ch);gap:32px;align-items:center;padding-top:28px;border-top:1px solid var(--line)}
+  .old img{width:100%;height:auto;border-radius:12px}
+  .old h3{font-weight:600;font-size:1.4rem;letter-spacing:-.02em}
+  .old p{color:var(--dim)}
+  .old .kind{color:var(--faint);margin:2px 0 10px}
+  @media(max-width:680px){.old{grid-template-columns:minmax(0,1fr);gap:18px}}
+  .project .note a{text-decoration:underline;text-underline-offset:3px}
 
   .btn.taggy{background:#7d32c8;border-color:#7d32c8;color:#fff}
   .btn.taggy:hover{background:#8d4adf;border-color:#8d4adf}
@@ -306,13 +314,12 @@
   }
 
   @media(max-width:900px){
-    .hero-grid,.project,.project.flip,.contact,.about{grid-template-columns:minmax(0,1fr)}
+    .hero-grid,.project,.project.flip,.contact{grid-template-columns:minmax(0,1fr)}
     .project{gap:28px}
     .project.flip .visual{order:0}
     .contact{align-items:start;gap:22px} .lp-perch{--h:300px}
     .hero-grid{gap:44px}
     .viewport{height:max(250px,min(86vw,560px,100svh - 84px))}
-    .faces{aspect-ratio:16/9}
     .lead,.track{max-width:32.8em}
   }
   @media(max-width:860px){
@@ -335,7 +342,6 @@
     .pv-modes button{min-height:40px}
     .pv-picks{gap:8px}
     .pv-picks button{padding:6px 4px 9px;font-size:.84rem}
-    .faces{aspect-ratio:1/.8}
     .skills{grid-template-columns:minmax(0,1fr);gap:36px} .contact .lp-perch{display:none} .skills .lp-perch{display:block;inset:calc(1.4rem*1.65 + 15px) auto auto 85%;--h:236px} #skills .sec-head{margin-bottom:66px} .skills .bubble{bottom:45%}
     .hero .btn{flex:1 1 auto;padding:0 14px;white-space:nowrap}
     .zv-app{zoom:1.2} .zv-slot{min-height:33px}
@@ -366,7 +372,7 @@
     <nav class="links">
       <a href="#about">About</a>
       <a href="#tools">Tools</a>
-      <a href="#games">Game</a>
+      <a href="#games">Games</a>
       <a href="#skills">Skills</a>
       <a href="/taggy/" class="taggy-nav-link">TAGGY</a>
       <a href="#contact">Contact</a>
@@ -382,7 +388,7 @@
       <h1>Hi, I'm <br>lojjkli</h1>
       <p class="lead">Kli for short. I make <strong>3D models</strong>, mostly on commission. Clean, optimized, ready to drop into whatever you're building. I also code a bit when a project needs more than just the model.</p>
       <div class="actions">
-        <a href="#tools" class="btn primary">See my tools and game</a>
+        <a href="#tools" class="btn primary">See my tools and games</a>
         <a href="#contact" class="btn">Get in touch</a>
       </div>
       <p class="track"><b>280+ models</b> delivered to <b>180+ customers</b> over <b>6+ years</b>.</p>
@@ -423,12 +429,12 @@
 
 <section class="sec" id="about">
   <div class="wrap about">
-    <div class="faces"><svg id="faces" viewBox="0 0 1000 920" role="img" aria-label="lojjkli's face, two square eyes on a wide smile, with smaller ones floating around it"><path fill="#fff" d="M295 402h67v62h-67zM638 402h67v62h-67zM355 469h281v62H355z"/></svg></div>
-    <div>
+    <div class="about-head">
+      <div class="avatar"><svg id="face" viewBox="0 0 1000 1000" role="img" aria-label="lojjkli's face, two square eyes on a wide smile"><g><g fill="#fff"><path d="M297 435h67v62h-67zM640 435h67v62h-67z"/></g><path fill="#fff" d="M357 502h281v62H357z"/></g></svg></div>
       <h2>A bit about me</h2>
-      <p>I've been making 3D models for a while now, mostly commissions and custom asset work. Games, environments, props, whatever someone needs. The thing I really care about is <strong>clean topology</strong> and keeping stuff optimized, so the model isn't a pain to use later.</p>
-      <p>I code too. Nothing huge, but enough to write the scripts and small tools a project needs, and sometimes bigger systems. I'd rather hand someone something that just works than something they have to deal with.</p>
     </div>
+    <p>I've been making 3D models for a while now, mostly commissions and custom asset work. Games, environments, props, whatever someone needs. The thing I really care about is <strong>clean topology</strong> and keeping stuff optimized, so the model isn't a pain to use later.</p>
+    <p>I code too. Nothing huge, but enough to write the scripts and small tools a project needs, and sometimes bigger systems. I'd rather hand someone something that just works than something they have to deal with.</p>
   </div>
 </section>
 
@@ -514,18 +520,19 @@
     </article>
 
     <article class="project">
-      <div class="visual"><picture><source srcset="/renders/km-glow-still.webp" media="(prefers-reduced-motion:reduce)"><img src="km-glow.gif" alt="KlisTeamMod's glow effect outlining a teammate through a dark forest" loading="lazy" width="480" height="256"></picture></div>
+      <div class="visual"><img src="/renders/klis-client.webp" alt="The menu of Kli's Client: six petals with icons for looks, screen, music, tools, speed and settings, around the player's face, with snow falling behind it" loading="lazy" width="1200" height="668"></div>
       <div>
-        <h3>KlisTeamMod</h3>
-        <p class="kind">Minecraft mod for Fabric 1.21.11</p>
-        <p class="desc">For playing with a team. Friends glow through walls in a colour you pick, with name labels and health above them. Anyone out of render range turns into a waypoint, so you can still find them.</p>
+        <h3 class="word flush"><img src="/renders/klis-client-logo.webp" width="800" height="158" alt="Kli's Client" loading="lazy"></h3>
+        <p class="kind">Minecraft client mod for Fabric 1.21.11</p>
+        <p class="desc">A whole client menu in one mod. Right Shift opens it, and from there you turn on what you want and leave the rest off.</p>
         <ul>
-          <li>Glow per player or per group</li>
-          <li>Encrypted relay rooms, so only your team sees you</li>
-          <li>Ping wheel and Xaero's Minimap support</li>
+          <li>HUD editor, so everything sits where you want it</li>
+          <li>Music controls, and lyrics that float in the world</li>
+          <li>Kill effects, armor HUD, freecam, zoom and more</li>
+          <li>Themes: pick two colours and the whole menu follows</li>
         </ul>
-        <div class="actions"><a class="btn" href="#contact">Request access</a></div>
-        <p class="note">I hand this one out personally. My other mods are on <a href="https://modrinth.com/user/lojjkli" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">Modrinth</a>.</p>
+        <div class="actions"><a class="btn" href="#contact">Ask me about it</a></div>
+        <p class="note">It isn't up for download yet. What I've released is on <a href="https://modrinth.com/user/lojjkli" target="_blank" rel="noopener">Modrinth</a>.</p>
       </div>
     </article>
   </div>
@@ -534,10 +541,25 @@
 <section class="sec" id="games">
   <div class="wrap">
     <div class="sec-head">
-      <h2>The game I'm making</h2>
-      <p>I'm building my own games on Roblox as well. This is the one I'm working on right now.</p>
+      <h2>Games I'm making</h2>
+      <p>I'm building my own games on Roblox as well. You can play both of these right now.</p>
     </div>
     <article class="project flip">
+      <div class="visual"><img src="/renders/studz.webp" alt="Studz artwork: Roblox characters running across a green studded field under a pink sky, with the Studz logo and its three grey peaks" loading="lazy" width="1280" height="720"></div>
+      <div>
+        <h3>Studz</h3>
+        <p class="kind">Story obby on Roblox</p>
+        <p class="desc">A classic obby up a mountain made of studs. You're an agent on a mission, and it goes wrong fast. The climb is still the one from the old Studz, but everything around it is new.</p>
+        <ul>
+          <li>Seven cutscenes, and you can watch them again any time</li>
+          <li>Rivers that carry you, wind, and grass that bends when you walk through it</li>
+          <li>Hidden trees all over the map, with a badge for finding them all</li>
+        </ul>
+        <div class="actions"><a class="btn primary" href="https://www.roblox.com/games/96426817378628/Studz" target="_blank" rel="noopener">Play on Roblox</a></div>
+        <p class="note">Roblox only lets players 16 and up in for now.</p>
+      </div>
+    </article>
+    <article class="project">
       <div class="visual">
         <div class="scope" id="scope"><img src="/the-list.jpg" alt="The List thumbnail: a headless Roblox character holding a sniper rifle in a dark room, lit by moonlight through the blinds, beside a corkboard of marked subjects and a desk lamp" width="1280" height="720" loading="lazy"><div class="sc-marks"></div><div class="sc-lens" aria-hidden="true"><div class="sc-glass"><div class="sc-marks"></div></div><div class="sc-hair"></div></div></div>
         <p class="sc-note" id="scope-note" role="status">Three subjects are left on the board. Take aim and shoot.</p>
@@ -547,6 +569,23 @@
         <p class="kind">Sniper game on Roblox</p>
         <p class="desc">You get a list of specific subjects, and you have to find and snipe each one. You can also play 1v1s against other people, where whoever snipes the objective first wins. There's ranked too, and a lot more is coming soon.</p>
         <div class="actions"><a class="btn primary" href="https://www.roblox.com/games/129738089243224/The-List" target="_blank" rel="noopener">Play on Roblox</a></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="sec" id="archive">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Archive</h2>
+      <p>Older projects of mine.</p>
+    </div>
+    <article class="old">
+      <picture><source srcset="/renders/km-glow-still.webp" media="(prefers-reduced-motion:reduce)"><img src="km-glow.gif" alt="KlisTeamMod's glow effect outlining a teammate through a dark forest" loading="lazy" width="480" height="256"></picture>
+      <div>
+        <h3>KlisTeamMod</h3>
+        <p class="kind">Minecraft mod for Fabric 1.21.11</p>
+        <p>For playing with a team. Friends glow through walls in a colour you pick, with name labels and health above them. Anyone out of render range turns into a waypoint.</p>
       </div>
     </article>
   </div>
@@ -581,7 +620,7 @@
       <div class="lp-perch" data-perch="made"></div>
       <h2>Need a model or a full set?</h2>
       <div>
-        <p>Message me on Discord and I'll get back to you. Discord is the only place I take commissions now. Same for Taggy and KlisTeamMod.</p>
+        <p>Message me on Discord and I'll get back to you. Discord is the only place I take commissions now. Same for Taggy and Kli's Client.</p>
         <div class="actions">
           <a class="btn primary" href="https://discord.com/users/799725823044354048" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4.5A18 18 0 0 0 15.5 3l-.3.5a14 14 0 0 1 4 2C17 4.2 13.5 4 12 4s-5 .2-7.2 1.5a14 14 0 0 1 4-2L8.5 3A18 18 0 0 0 4 4.5C1.5 8.3 1 12 1.2 15.6A18 18 0 0 0 6.7 18l.7-1.1c-.6-.2-1.2-.5-1.7-.8l.4-.3c3.3 1.5 6.9 1.5 10.2 0l.4.3c-.5.3-1.1.6-1.7.8l.7 1.1a18 18 0 0 0 5.5-2.4c.3-4.2-.5-7.8-3.2-11.1zM8.7 13.6c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8zm6.6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8z"/></svg>Message me on Discord</a>
         </div>
@@ -642,7 +681,7 @@
     });
   }
   // Scroll spy
-  var ids=["about","tools","games","skills","contact"];
+  var ids=["about","tools","games","archive","skills","contact"];
   var sections=ids.map(function(id){return document.getElementById(id);}).filter(Boolean);
   var linkMap={};
   document.querySelectorAll("nav.links a").forEach(function(a){
@@ -677,8 +716,8 @@
   // The song. To change it, put another file in /music and use its name here.
   // It goes through Web Audio, not an <audio> tag: iPhones only play a tag from servers
   // that can send a file in pieces, and this one always sends it whole.
-  // "Space City" by MintoDog, CC0 (public domain): https://opengameart.org/node/169155
-  var SONG = '/music/space-city.mp3', VOLUME = 0.4;
+  // "Calm Ambient 1" by The Cynic Project (cynicmusic.com), CC0 (public domain): https://opengameart.org/node/97098
+  var SONG = '/music/calm-ambient.mp3', VOLUME = 0.15;
   var ctx = null, master = null, source = null, song = null, loading = null;
   var playing = false, startedAt = 0, position = 0;
 

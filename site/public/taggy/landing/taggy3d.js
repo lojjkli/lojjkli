@@ -105,21 +105,19 @@ class Spring {
   step(dt) { this.speed += ((this.target - this.value) * this.stiffness - this.speed * this.damping) * dt; this.value += this.speed * dt; return this.value; }
 }
 
-/** What each reaction does while it runs: t goes from 0 to 1, p is the pose being built. His face is never part of it: he always has his own smile. */
+/** What each reaction does while it runs: t goes from 0 to 1, p is the pose being built. He never turns his back on you, and his face is never part of it: he always has his own smile. */
 const REACTIONS = {
   nod: [0.62, (t, p) => { p.headPitch += Math.sin(t * Math.PI * 4) * 0.13 * (1 - t); }],
   no: [0.8, (t, p) => { p.headYaw += Math.sin(t * Math.PI * 5) * 0.32 * (1 - t); }],
   think: [1.5, (t, p) => { const k = bump(t) ** 0.4; p.headRoll += 0.16 * k; p.headPitch -= 0.14 * k; }],
   // He crouches, leaves fast, is slow only at the very top, and gives when he lands.
   hop: [0.72, (t, p) => { const up = clamp((t - 0.16) / 0.66, 0, 1), air = 4 * up * (1 - up); p.lift += air * 0.62; p.arms += air * 1.7; p.legs += air * 0.5; p.squash -= bump(t / 0.2) * 0.16 + bump((t - 0.82) / 0.18) * 0.16; }],
-  spin: [1.05, (t, p) => { p.lift += bump(t) * 0.5; p.yaw += ease(t) * Math.PI * 2; p.arms += bump(t) * 1.1; }],
   cheer: [1.9, (t, p) => { const k = Math.min(1, t * 7) * Math.min(1, (1 - t) * 6); p.arms += 2.45 * k + Math.sin(t * 34) * 0.13 * k; const up = (t * 6) % 1; p.lift += 4 * up * (1 - up) * 0.28 * k; p.headPitch -= 0.13 * k; }],
   wave: [2, (t, p) => { const k = Math.min(1, t * 6) * Math.min(1, (1 - t) * 6); p.armRight += 2.5 * k; p.waveRight += Math.sin(t * Math.PI * 9) * 0.34 * k; p.headRoll -= 0.09 * k; }],
   scrub: [1.05, (t, p) => { const k = bump(t) ** 0.35; p.armLeft += 0.5 * k; p.armRight += 0.5 * k; p.reach += 1.15 * k; p.swing += Math.sin(t * Math.PI * 8) * 0.26 * k; p.headPitch += 0.13 * k; }],
   shades: [3.4, (t, p) => { p.shades = t < 0.12 ? ease(t / 0.12) : t > 0.93 ? 1 - ease((t - 0.93) / 0.07) : 1; p.headPitch += t > 0.12 && t < 0.2 ? 0.07 * bump((t - 0.12) / 0.08) : 0; p.armsBack += 0.25 * Math.min(1, t * 9) * Math.min(1, (1 - t) * 12); }],
   start: [0.95, (t, p) => { const k = Math.min(1, t * 14) * Math.min(1, (1 - t) * 5); p.arms += 1.35 * k; p.lift += bump(Math.min(1, t * 2.6)) * 0.2; }],
   dizzy: [2.6, (t, p) => { const k = Math.min(1, t * 8) * Math.min(1, (1 - t) * 4); p.headRoll += Math.sin(t * 21) * 0.2 * k; p.headPitch += Math.cos(t * 21) * 0.13 * k; p.blink = Math.max(p.blink, 0.72 * k); }],
-  sulk: [4.2, (t, p) => { const k = t < 0.12 ? ease(t / 0.12) : t > 0.88 ? 1 - ease((t - 0.88) / 0.12) : 1; p.yaw += Math.PI * 0.98 * k; p.still = k; if (t > 0.5 && t < 0.72) p.headYaw -= 1.05 * bump((t - 0.5) / 0.22); }],
   cast: [1.1, (t, p) => { p.rod = Math.max(p.rod, Math.min(1, t * 8)); const wind = t < 0.4 ? ease(t / 0.4) : 1 - back(Math.min(1, (t - 0.4) / 0.35)); p.rodAngle -= wind * 1.35; p.armRight += 0.15 + wind * 0.9; }],
 };
 
@@ -148,8 +146,9 @@ export function createTaggy(canvas, { pixel = false, onFrame } = {}) {
 
   const taggy = {
     canvas, pixel, wall: false, sitting: true, asleep: false, holdingRod: false, still: false, held: 0,
+    // rest: where his head points while nothing happens. With the way he sits, 0.26 is facing you.
     skin: 0, // 1 is bare clay, 2 is only his mesh
-    yaw: REST_YAW, pitch: CAMERA_PITCH, centre: [0, -0.42], units: 3.4,
+    yaw: REST_YAW, rest: 0.26, pitch: CAMERA_PITCH, centre: [0, -0.42], units: 3.4,
     rodTip: null, headAt: [0, 0], onLand: null,
   };
   const spring = { headYaw: new Spring(0, 90, 14), headPitch: new Spring(0, 90, 14), headRoll: new Spring(0, 70, 11), lift: new Spring(0, 150, 13), squash: new Spring(1, 260, 15), yaw: new Spring(0, 70, 13), lean: new Spring(0, 60, 9), sleep: new Spring(0, 30, 10), rod: new Spring(0, 160, 20) };
@@ -173,10 +172,10 @@ export function createTaggy(canvas, { pixel = false, onFrame } = {}) {
 
   function pose(dt) {
     clock += dt;
-    const p = { headYaw: 0, headPitch: 0, headRoll: 0, lift: 0, squash: 0, yaw: 0, arms: 0, armLeft: 0, armRight: 0, armsBack: 0, waveRight: 0, reach: 0, swing: 0, legs: 0, blink: 0, shades: 0, rod: taggy.holdingRod ? 1 : 0, rodAngle: 0, still: 0 };
+    const p = { headYaw: 0, headPitch: 0, headRoll: 0, lift: 0, squash: 0, arms: 0, armLeft: 0, armRight: 0, armsBack: 0, waveRight: 0, reach: 0, swing: 0, legs: 0, blink: 0, shades: 0, rod: taggy.holdingRod ? 1 : 0, rodAngle: 0 };
     running = running.filter(item => { const [length, act] = REACTIONS[item.name], t = (clock - item.at) / length; if (t >= 1) return false; act(Math.max(0, t), p); return true; });
     const calm = taggy.still ? 0 : 1;
-    if (calm && clock > glanceAt && !taggy.asleep) { spring.headYaw.target = (random() - 0.5) * 0.7; spring.headPitch.target = (random() - 0.45) * 0.22; glanceAt = clock + 1.6 + random() * 3; }
+    if (calm && clock > glanceAt && !taggy.asleep) { spring.headYaw.target = taggy.rest; spring.headPitch.target = (random() - 0.45) * 0.22; glanceAt = clock + 1.6 + random() * 3; }
     if (clock > blinkAt) { blink = 1; blinkAt = clock + (random() < 0.2 ? 0.28 : 2.2 + random() * 3.6); }
     blink = Math.max(0, blink - dt * 6.5);
     p.blink = Math.max(p.blink, bump(Math.min(1, blink * 1.15)) * calm);
@@ -193,13 +192,13 @@ export function createTaggy(canvas, { pixel = false, onFrame } = {}) {
     // Without animations he is always already where he is going.
     if (taggy.still) for (const part of Object.values(spring)) { part.value = part.target; part.speed = 0; }
     const breath = Math.sin(clock * 1.9) * calm;
-    return { ...p, breath, sleep, headYaw: spring.headYaw.step(dt) * (1 - p.still) * (1 - sleep) + p.headYaw, headPitch: spring.headPitch.step(dt) * (1 - p.still) + p.headPitch + sleep * (0.3 + 0.035 * Math.sin(clock * 1.5)), headRoll: spring.headRoll.step(dt) + p.headRoll + 0.022 * Math.sin(clock * 0.9) * calm + sleep * 0.1,
+    return { ...p, breath, sleep, headYaw: spring.headYaw.step(dt) * (1 - sleep) + p.headYaw, headPitch: spring.headPitch.step(dt) + p.headPitch + sleep * (0.3 + 0.035 * Math.sin(clock * 1.5)), headRoll: spring.headRoll.step(dt) + p.headRoll + 0.022 * Math.sin(clock * 0.9) * calm + sleep * 0.1,
       squash: clamp(spring.squash.step(dt), 0.62, 1.3) + p.squash + breath * 0.008, rod: spring.rod.step(dt) };
   }
 
   function parts(p) {
     const s = p.squash, w = 1 / Math.sqrt(s), up = y => SEAT + (y - SEAT) * s, list = [];
-    const root = chain(move(0, p.lift, 0), turnY(taggy.yaw + p.yaw));
+    const root = chain(move(0, p.lift, 0), turnY(taggy.yaw));
     const add = (m, size, options) => list.push({ m, size: size.map(v => v / 2), albedo: PURPLE, kind: 0, solid: true, ...options });
     // legs first: they hang over an edge when he sits, and point forwards on the ground
     const dangle = taggy.sitting ? 0.62 : 0, kick = taggy.still ? 0 : taggy.sitting ? 0.2 : 0;

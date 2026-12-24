@@ -1,13 +1,13 @@
 // Starts the moving parts of the main page.
 import { calm } from './calm.js';
 import { createPreviewer } from './previewer.js';
-import { createFaces } from './faces.js';
+import { createFace } from './face.js';
 import { createTrade } from './zvalues.js';
 import { createScope } from './scope.js';
 
 const $ = id => document.getElementById(id);
 createPreviewer($('previewer'));
-createFaces($('faces'));
+createFace($('face'));
 createTrade($('trade'));
 createScope($('scope'));
 

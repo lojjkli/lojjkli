@@ -5,7 +5,7 @@ import { createTaggy, SEAT } from './taggy3d.js';
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const signedIn = () => document.body.classList.contains('signed-in');
 
-const POKES = [['wave', 'hi im taggy'], ['hop', 'that tickles'], ['spin', 'again!'], ['cheer', 'wheee'], ['start', 'im just a bebe'], ['no', 'ok thats enough'], ['sulk', '']];
+const POKES = [['wave', 'hi im taggy'], ['hop', 'that tickles'], ['cheer', 'wheee'], ['start', 'im just a bebe'], ['no', 'ok thats enough']];
 const HELLOS = { hero: 'poke me', chat: 'say something', raid: 'let them try', cta: 'take me home', made: 'im a model too' };
 
 export function createStage() {
@@ -15,13 +15,12 @@ export function createStage() {
   // On the last dock he has a shadow, and the water below shows him: the higher he is, the deeper his reflection.
   const shade = document.createElement('i'), water = document.createElement('i'); shade.className = 'lp-shade'; water.className = 'lp-water';
   let depth = 0;
-  function mirror(lift, turned) {
-    water.classList.toggle('back', Math.cos(turned) < 0);
+  function mirror(lift) {
     if (!lift && !depth) return;
     const pixel = parseFloat(getComputedStyle(water).width) / 60, next = Math.round(lift * canvas.clientHeight / taggy.units / pixel); if (next === depth) return;
     depth = next; water.style.transform = next ? `translateY(${next * pixel}px)` : ''; water.style.opacity = next > 34 ? 0 : 1;
   }
-  const taggy = perches.length ? createTaggy(canvas, { onFrame: (_, pose) => { if (current === dock) mirror(pose.lift, taggy.yaw + pose.yaw + pose.headYaw); } }) : null;
+  const taggy = perches.length ? createTaggy(canvas, { onFrame: (_, pose) => { if (current === dock) mirror(pose.lift); } }) : null;
   if (!taggy) {
     // No 3D on this device. Then a picture of him sits in each of his places.
     dock?.append(shade, water);
