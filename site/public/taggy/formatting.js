@@ -9,7 +9,7 @@ window.TaggyFormatting = (() => {
     ['h1','H1','Large heading','# ',''], ['h2','H2','Medium heading','## ',''],
     ['h3','H3','Small heading','### ',''], ['quote','>','Quote','> ','']
   ];
-  const embedded = new Set(['embed-description','verification-description','tickets-description','role-panel-description']);
+  const embedded = new Set(['embed-description','verification-description','tickets-description','role-panel-description','partner-description']);
   const node = (tag,text,className) => { const element=document.createElement(tag);if(text!==undefined)element.textContent=text;if(className)element.className=className;return element; };
   function inline(target,text,depth=0) {
     if(depth>4){target.append(document.createTextNode(text));return;}

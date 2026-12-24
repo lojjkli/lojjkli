@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const landingTitle = document.title;
 let csrf = '';
 let isSpecialOwner = false;
+let partnersSupported = false;
 let priorityGuild = '';
 let selected = new URL(location.href).searchParams.get('server') || '';
 function switchServer(id) {
@@ -72,7 +73,7 @@ async function api(path, body) {
   let data;
   try { data = await response.json(); } catch (_) { throw new Error('The dashboard could not reach TAGGY.'); }
   if (response.status === 401) {
-    active = false; csrf = ''; selected = ''; isSpecialOwner = false; resources = null; dmUser = ''; currentTab='home';syncMobileTools();
+    active = false; csrf = ''; selected = ''; isSpecialOwner = false; partnersSupported = false; resetPartners(); resources = null; dmUser = ''; currentTab='home';syncMobileTools();
     fishingData=null;fishingFor='';fishingPlayer=null;fishingPlayerFor='';$('fishing-player-form').hidden=true;$('fishing-player-profile').replaceChildren();giveawayData=null;giveawayFor='';$('giveaway-active').replaceChildren();$('giveaway-results').replaceChildren();$('tool-search-results').replaceChildren();if($('tool-search-dialog').open)$('tool-search-dialog').close();
     dmRows=[];dmThreads=[];dmBefore=null;$('dm-profile').replaceChildren();$('dm-chat-header').replaceChildren();$('dm-messages').replaceChildren(); $('dm-threads').replaceChildren(); $('channel-messages').replaceChildren(); $('incidents').replaceChildren();
     $('header-login').hidden = false; document.body.classList.remove('signed-in'); document.title = landingTitle; $('account-name').hidden = true;
@@ -208,7 +209,7 @@ async function start() {
     const session = await api('session'); csrf = session.csrf; active = true; isSpecialOwner = session.isOwner === true; priorityGuild = session.priorityGuildId || '';
     $('owner-console').hidden = !isSpecialOwner; $('console-label').textContent = isSpecialOwner ? 'OWNER CONSOLE' : 'SERVER DASHBOARD';
     $('scope-note').textContent = isSpecialOwner ? 'Every connected server. Your main server first.' : 'Your servers. Your controls.';
-    $('header-login').hidden = true; document.body.classList.add('signed-in'); $('account-name').hidden = false; $('account-name').textContent = session.username || session.userId; $('dm-tab').hidden = !isSpecialOwner; $('bot-profile-tab').hidden = !profileAllowed(); profileSupported=session.features?.profile===true;
+    $('header-login').hidden = true; document.body.classList.add('signed-in'); $('account-name').hidden = false; $('account-name').textContent = session.username || session.userId; $('dm-tab').hidden = !isSpecialOwner; $('bot-profile-tab').hidden = !profileAllowed(); profileSupported=session.features?.profile===true; partnersSupported=session.features?.partners===true; $('partners-tab').hidden=!isSpecialOwner||!partnersSupported;
     $('login').hidden = true; $('dashboard').hidden = false; $('logout').hidden = false;syncMobileTools();
     await loadList();readDashboardRoute(false);await refreshCurrentTab(); showStatus(isSpecialOwner ? 'Your servers are ready.' : selected ? 'Your server is ready.' : 'Pick a server to get started.', 'success');
   } catch (error) { if (error.message === 'Sign in with Discord to continue.') { showStatus(''); } else { showStatus(error.message, 'error'); $('login').hidden = false; } }
@@ -270,6 +271,7 @@ const workspacePages = {
   channels:['Welcome & channels','Set the welcome and keep conversations flowing.'],
   chat:['Messages','Read a channel and send a message as TAGGY.'],
   logs:['Logs','See what happened in your server.'],
+  partners:['Partners','Cards for the servers you team up with.'],
   dms:['Direct messages','Your private view of TAGGY’s conversations.']
 };
 const workspaceSections={
@@ -286,7 +288,7 @@ const workspaceSections={
 };
 const rememberedSections={};
 function dashboardURL(tab=currentTab,section=currentSection){const url=new URL(location.href);url.hash='';if(selected)url.searchParams.set('server',selected);else url.searchParams.delete('server');url.searchParams.set('tab',tab);if(section)url.searchParams.set('section',section);else url.searchParams.delete('section');return url;}
-function allowedTool(tab){return Object.hasOwn(workspacePages,tab)&&(tab!=='washing'||!resources||featureReady('washing'))&&(tab!=='dms'||isSpecialOwner)&&(tab!=='profile'||profileAllowed());}
+function allowedTool(tab){return Object.hasOwn(workspacePages,tab)&&(tab!=='washing'||!resources||featureReady('washing'))&&(tab!=='dms'||isSpecialOwner)&&(tab!=='partners'||isSpecialOwner&&partnersSupported)&&(tab!=='profile'||profileAllowed());}
 function normalizeWorkspace(){if(currentTab==='fishing'&&selected===PROFILE_GUILD_ID&&['boosts','players'].includes(currentSection)&&fishingFor!==selected)return;if(!allowedTool(currentTab)){currentTab='home';currentSection='';}const sections=workspaceSections[currentTab]?availableSections(currentTab):null;if(sections&&!sections.some(([id])=>id===currentSection))currentSection=sections.some(([id])=>id===rememberedSections[currentTab])?rememberedSections[currentTab]:sections[0][0];if(!sections)currentSection='';if(currentSection)rememberedSections[currentTab]=currentSection;}
 function renderSections(){
  const nav=$('workspace-sections'),sections=availableSections(currentTab),focusedSection=nav.contains(document.activeElement)?document.activeElement.dataset.sectionLink:'';nav.hidden=!sections.length;nav.replaceChildren();
@@ -512,7 +514,7 @@ async function loadDMHistory(older=false){
 }
 $('dm-search').addEventListener('input',renderDMThreads);
 $('dm-older').addEventListener('click',()=>void loadDMHistory(true).catch(error=>showStatus(error.message,'error')));
-async function refreshCurrentTab(){if(currentTab==='giveaways')return loadGiveaways();if(currentTab==='home'&&currentSection==='setup')return loadSetup();if(currentTab==='tools'&&currentSection==='commands')return loadCommands();if(currentTab==='embeds'&&['scheduled','history'].includes(currentSection))return loadSchedules();if(currentTab==='channels'&&currentSection==='dms')return loadWelcomeDM();if(['tools','profile'].includes(currentTab)||(currentTab==='roles'&&currentSection==='panels'))return loadCommunityTab();void loadPresets().catch(error=>showStatus(error.message,'error'));if(currentTab==='dms')return loadDMs();if(!selected)return;if(currentTab==='tickets')return loadTickets();if(currentTab==='washing')return loadWashing();if(currentTab==='fishing')return loadFishing();if(currentTab==='verification')return loadVerification();if(currentTab==='logs')return loadLogs();if(currentTab==='chat')return loadChat();return loadDetail(!dirtyForms.has('settings-form'));}
+async function refreshCurrentTab(){if(currentTab==='partners')return loadPartners();if(currentTab==='giveaways')return loadGiveaways();if(currentTab==='home'&&currentSection==='setup')return loadSetup();if(currentTab==='tools'&&currentSection==='commands')return loadCommands();if(currentTab==='embeds'&&['scheduled','history'].includes(currentSection))return loadSchedules();if(currentTab==='channels'&&currentSection==='dms')return loadWelcomeDM();if(['tools','profile'].includes(currentTab)||(currentTab==='roles'&&currentSection==='panels'))return loadCommunityTab();void loadPresets().catch(error=>showStatus(error.message,'error'));if(currentTab==='dms')return loadDMs();if(!selected)return;if(currentTab==='tickets')return loadTickets();if(currentTab==='washing')return loadWashing();if(currentTab==='fishing')return loadFishing();if(currentTab==='verification')return loadVerification();if(currentTab==='logs')return loadLogs();if(currentTab==='chat')return loadChat();return loadDetail(!dirtyForms.has('settings-form'));}
 $('log-search').addEventListener('input',renderLogs);
 $('refresh-logs').addEventListener('click',()=>void loadLogs().catch(error=>showStatus(error.message,'error')));
 $('refresh-chat').addEventListener('click',()=>void loadChat().catch(error=>showStatus(error.message,'error')));
@@ -530,7 +532,7 @@ $('refresh-dms').addEventListener('click',()=>void loadDMs().catch(error=>showSt
 $('dm-form').addEventListener('submit',async event=>{event.preventDefault();if(!isSpecialOwner||!dmUser){showStatus('Open a conversation first.','error');return;}let files;try{files=await encodeFiles('dm');}catch(error){showStatus(error.message,'error');return;}const result=await action('owner/dms',{userId:dmUser,content:$('dm-content').value,files},'DM sent.');if(result){$('dm-content').value='';clearUploads('dm');clearDraft('dm-form');if(result.warning)showStatus(result.warning,'error');await loadDMs().catch(error=>showStatus(`DM sent. Refresh failed: ${error.message}`,'error'));}});
 
 function selectDM(userId){if(dmUser!==userId&&($('dm-content').value.trim()||selectedFiles('dm').length)&&!confirm('Discard this draft and switch conversations?')){$('dm-user-id').value=dmUser;return;}if(dmUser!==userId){$('dm-content').value='';clearUploads('dm');clearDraft('dm-form');}if(dmUser!==userId){dmRows=[];dmBefore=null;$('dm-messages').replaceChildren();$('dm-older').hidden=true;$('dm-chat-header').textContent='Loading conversation…';$('dm-profile').replaceChildren();}dmUser=userId;$('dm-user-id').value=userId;if(mobileInbox.matches)$('dm-inbox').open=false;void loadDMHistory().catch(error=>showStatus(error.message,'error'));}
-function applyCapabilities(){if(busy)return;applyCommunityCapabilities();applyExtraCapabilities();if(!resources)return;applyNewCapabilities();$('chat-files').disabled=true;$('dm-files').disabled=true;const cap=resources.capabilities||{};for(const [selector,key]of [['#roles-form button,#roles-form select','changeRoles'],['#member-role-form button,#assign-role','assignRoles'],['#channel-form button,#control-channel,#slowmode','channels'],['#release-form button,#member-id,#timeout-member','timeout'],['#auto-role','autoRole'],['#settings-form input,#settings-form button,#shield-on,#shield-off,#automatic-on,[data-security-level]','security']]){for(const control of document.querySelectorAll(selector))control.disabled=cap[key]===false;} }
+function applyCapabilities(){if(busy)return;applyPartnerCapabilities();applyCommunityCapabilities();applyExtraCapabilities();if(!resources)return;applyNewCapabilities();$('chat-files').disabled=true;$('dm-files').disabled=true;const cap=resources.capabilities||{};for(const [selector,key]of [['#roles-form button,#roles-form select','changeRoles'],['#member-role-form button,#assign-role','assignRoles'],['#channel-form button,#control-channel,#slowmode','channels'],['#release-form button,#member-id,#timeout-member','timeout'],['#auto-role','autoRole'],['#settings-form input,#settings-form button,#shield-on,#shield-off,#automatic-on,[data-security-level]','security']]){for(const control of document.querySelectorAll(selector))control.disabled=cap[key]===false;} }
 
 async function loadVerification(){const id=selected;if(!id||dirtyForms.has('verification-form'))return;const data=await api('guilds/'+id+'/verification');if(id!==selected||dirtyForms.has('verification-form'))return;const config=data.settings;verificationAvailability={oauth:true,profile:true,hub:true,...data.availability};$('verification-mode').value=config.mode;$('verification-group-required').checked=config.groupRequired;$('verification-group').value=config.groupId;$('verification-channel').value=config.channelId||'';$('verification-title').value=config.title||'';$('verification-description').value=config.description||'';verificationLoaded=id;const can=resources?.capabilities?.changeRoles!==false;for(const input of $('verification-form').querySelectorAll('input,select,textarea,button'))input.disabled=!can;for(const method of verificationMethodIds){const field=$('verification-method-'+method);field.checked=config.methods?.[method]!==false&&verificationAvailability[method]!==false;field.disabled=!can||verificationAvailability[method]===false;const note=$('verification-method-'+method+'-note');note.dataset.defaultText||=note.textContent;note.textContent=verificationAvailability[method]===false?'Not configured for TAGGY. Contact the bot owner to enable it.':note.dataset.defaultText;}verificationVisibility();$('verification-note').textContent=can?'Settings apply to '+$('server-name').textContent+'.':'Only the server owner or a Discord administrator can change verification.';}
 $('verification-form').addEventListener('input',verificationVisibility);$('verification-form').addEventListener('change',verificationVisibility);
@@ -1166,3 +1168,127 @@ async function loadWashing(){
  }catch(error){if(selected===id){$('washing-note').textContent=error.message;$('washing-note').className='notice error';}throw error;}finally{if(selected===id)applyWashingCapabilities();}
 }
 $('washing-form').addEventListener('submit',async event=>{event.preventDefault();if(washingFor!==selected||!featureReady('washing')||resources?.capabilities?.changeRoles===false)return;const id=selected,result=await action('guilds/'+id+'/washing',{enabled:$('washing-enabled').checked,cooldownSeconds:Number($('washing-cooldown').value)},'Washing settings saved.');if(result&&selected===id){clearDraft('washing-form');await loadWashing();}});
+
+// Partner cards: only the bot owner gets this tab, and TAGGY checks that again for every request.
+let partnerData=null,partnerKey='',partnerMode='view',partnerBase=null,partnerPictures={},partnerDrawn='';
+const PARTNER_PICTURES=['icon','banner'],PARTNER_PICTURE_LIMIT=4*1024*1024;
+const partnerItem=key=>partnerData?.partners.find(item=>item.key===key)||null;
+const partnerImage=(item,kind)=>'/taggy/api/owner/partners/image?key='+encodeURIComponent(item.key)+'&kind='+kind+'&v='+encodeURIComponent(item[kind]);
+function partnerNote(text,type=''){$('partner-note').textContent=text;$('partner-note').className='notice '+type;}
+function resetPartners(){
+ partnerData=null;partnerKey='';partnerMode='view';partnerBase=null;partnerPictures={};partnerDrawn='';
+ $('partners-tab').hidden=true;$('partner-list').replaceChildren();$('partner-work').hidden=true;$('partner-form').reset();$('partner-sent').replaceChildren();
+}
+async function loadPartners(){
+ if(!partnersSupported||!isSpecialOwner)return;
+ if(selected&&resourcesFor!==selected)await loadResources();
+ try{const data=await api('owner/partners');if(!isSpecialOwner)return;partnerData=data;}
+ catch(error){if(!partnerData&&isSpecialOwner)partnerNote(error.message,'error');throw error;}
+ if(!partnerItem(partnerKey))partnerKey=partnerData.partners[0]?.key||'';
+ // Reloads run in the background, so only redraw when something is different.
+ const now=JSON.stringify([partnerData,partnerKey,selected,resources?.channels]);if(now===partnerDrawn)return;
+ partnerDrawn=now;partnerNote('');renderPartnerList();renderPartnerChannels();if(partnerMode==='view')showPartner(partnerKey);else applyPartnerCapabilities();
+}
+function renderPartnerList(){
+ const list=$('partner-list'),focused=list.contains(document.activeElement)?document.activeElement.dataset.partner:'';list.replaceChildren();
+ for(const item of partnerData.partners){
+  const button=textElement('button','','partner-button');button.type='button';button.dataset.partner=item.key;button.setAttribute('aria-pressed',String(partnerMode!=='new'&&item.key===partnerKey));
+  const initials=textElement('span',item.title.slice(0,2).toUpperCase(),'partner-initials');initials.setAttribute('aria-hidden','true');
+  if(item.icon){const picture=document.createElement('img');picture.alt='';picture.src=partnerImage(item,'icon');picture.addEventListener('error',()=>picture.replaceWith(initials));button.append(picture);}else button.append(initials);
+  button.append(textElement('span',item.title));button.addEventListener('click',()=>{if(leavePartnerForm())showPartner(item.key);});list.append(button);
+  if(item.key===focused)button.focus({preventScroll:true});
+ }
+}
+function renderPartnerChannels(){
+ const select=$('partner-channel'),previous=select.value,channels=(resources?.channels||[]).filter(channel=>channel.canSend);
+ options(select,channels,channels.length?'Choose a channel':'No channel TAGGY can send to');if(channels.some(channel=>channel.id===previous))select.value=previous;
+}
+function applyPartnerCapabilities(){
+ if(busy||!partnerData)return;const item=partnerItem(partnerKey),full=partnerData.partners.filter(entry=>!entry.builtin).length>=partnerData.max;
+ $('partner-send').disabled=!item||!$('partner-channel').value;$('partner-channel').disabled=!selected;
+ $('partner-new').disabled=full;$('partner-copy').disabled=full;$('partner-new').title=full?'You have '+partnerData.max+' partners. Delete one first.':'';
+}
+function leavePartnerForm(){
+ if(busy)return false;
+ if(dirtyForms.has('partner-form')&&!confirm('Discard your changes to this partner?'))return false;
+ clearDraft('partner-form');partnerMode='view';return true;
+}
+function showPartner(key){
+ if(key!==partnerKey)$('partner-sent').replaceChildren();
+ partnerKey=key;partnerMode='view';partnerBase=null;partnerPictures={};const item=partnerItem(key);
+ $('partner-work').hidden=!item;$('partner-view').hidden=false;$('partner-form').hidden=true;
+ for(const button of $('partner-list').children)button.setAttribute('aria-pressed',String(button.dataset.partner===key));
+ if(!item)return;
+ $('partner-name').textContent=item.title;$('partner-edit').hidden=item.builtin;$('partner-delete').hidden=item.builtin;$('partner-builtin').hidden=!item.builtin;
+ previewPartner();applyPartnerCapabilities();
+}
+/** mode is new, edit or copy. A copy starts with the other partner's words and pictures. */
+function editPartner(mode){
+ const item=mode==='new'?null:partnerItem(partnerKey);if(mode!=='new'&&!item)return;
+ partnerMode=mode;partnerBase=item;partnerPictures={};
+ $('partner-form').reset();$('partner-form-title').textContent=mode==='edit'?'Edit '+item.title:mode==='copy'?'Copy of '+item.title:'New partner';
+ $('partner-title').value=item?.title||'';$('partner-description').value=item?.description||'';$('partner-invite').value=item?.inviteUrl||'';$('partner-color').value=/^#[0-9a-f]{6}$/i.test(item?.color||'')?item.color:'#a329c8';
+ $('partner-description').dispatchEvent(new Event('input'));
+ $('partner-work').hidden=false;$('partner-view').hidden=true;$('partner-form').hidden=false;
+ for(const button of $('partner-list').children)button.setAttribute('aria-pressed',String(mode!=='new'&&button.dataset.partner===partnerKey));
+ previewPartner();$('partner-title').focus();
+}
+/** What the card shows for a picture: a new file, the saved one, or nothing. */
+function drawPartnerPicture(kind,item){
+ const place=$('partner-card-'+kind),change=partnerPictures[kind],saved=change===undefined&&item?.[kind]?partnerImage(item,kind):'';
+ $('partner-'+kind+'-remove').hidden=!(change||saved);
+ if(change){if(place.firstChild!==change.canvas)place.replaceChildren(change.canvas);return;}
+ if(!saved){place.replaceChildren();return;}
+ if(place.firstChild?.getAttribute?.('src')===saved)return;
+ const picture=document.createElement('img');picture.alt='';picture.src=saved;picture.addEventListener('error',()=>picture.remove());place.replaceChildren(picture);
+}
+function previewPartner(){
+ const editing=partnerMode!=='view',item=editing?partnerBase:partnerItem(partnerKey);
+ const card=editing?{title:$('partner-title').value.trim()||'Their server’s name',description:$('partner-description').value,color:$('partner-color').value,inviteUrl:$('partner-invite').value.trim()}:item;if(!card)return;
+ $('partner-card').style.borderLeftColor=card.color;$('partner-card-title').textContent=card.title;
+ if(card.description)window.TaggyFormatting.render(card.description,$('partner-card-description'),{headings:false});else $('partner-card-description').replaceChildren();
+ const link=$('partner-card-link');if(/^https:\/\/(www\.)?(discord\.gg|discord(app)?\.com\/invite)\/[\w-]+\/?$/i.test(card.inviteUrl||''))link.href=card.inviteUrl;else link.removeAttribute('href');
+ $('partner-card-footer').textContent='Official Partner • '+(partnerMode==='view'||partnerMode==='edit'?item.key:card.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'partner');
+ for(const kind of PARTNER_PICTURES)drawPartnerPicture(kind,item);
+}
+for(const kind of PARTNER_PICTURES){
+ $('partner-'+kind).addEventListener('change',async event=>{
+  const input=event.target,file=input.files[0];if(!file)return;const base=partnerBase,mode=partnerMode;
+  try{
+   if(file.size>PARTNER_PICTURE_LIMIT)throw Error('That picture is over 4 MB. Choose a smaller one.');
+   let bitmap;try{bitmap=await createImageBitmap(file);}catch(_){throw Error('That file is not a picture TAGGY can use. Try a PNG, JPG, GIF or WebP.');}
+   if(partnerMode!==mode||partnerBase!==base||input.files[0]!==file)return;
+   const size=Math.min(1,800/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*size));canvas.height=Math.max(1,Math.round(bitmap.height*size));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+   partnerPictures[kind]={file,canvas};
+  }catch(error){input.value='';showStatus(error.message,'error');}
+  previewPartner();
+ });
+ $('partner-'+kind+'-remove').addEventListener('click',()=>{$('partner-'+kind).value='';partnerPictures[kind]=null;communityDirty('partner-form');previewPartner();});
+}
+const partnerFileData=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,data:String(reader.result).split(',')[1]||''});reader.onerror=()=>reject(Error('This picture could not be read. Choose it again.'));reader.readAsDataURL(file);});
+async function useNewPartnerData(result,key){partnerData={max:result.max,partners:result.partners};partnerDrawn='';clearDraft('partner-form');partnerMode='view';partnerKey=partnerItem(key)?key:partnerData.partners[0]?.key||'';renderPartnerList();renderPartnerChannels();showPartner(partnerKey);}
+$('partner-form').addEventListener('input',previewPartner);
+$('partner-form').addEventListener('submit',async event=>{
+ event.preventDefault();if(busy)return;
+ const body={action:'save',title:$('partner-title').value,description:$('partner-description').value,color:$('partner-color').value,inviteUrl:$('partner-invite').value};
+ if(partnerMode==='edit')body.key=partnerBase.key;
+ try{for(const kind of PARTNER_PICTURES){const change=partnerPictures[kind];if(change)body[kind]=await partnerFileData(change.file);else if(change===null)body[kind]=null;else if(partnerMode==='copy'&&partnerBase[kind])body[kind]={from:partnerBase.key};}}
+ catch(error){showStatus(error.message,'error');return;}
+ const result=await action('owner/partners',body,'Partner saved.');if(result)await useNewPartnerData(result,result.key);
+});
+$('partner-new').addEventListener('click',()=>{if(leavePartnerForm())editPartner('new');});
+$('partner-edit').addEventListener('click',()=>editPartner('edit'));
+$('partner-copy').addEventListener('click',()=>editPartner('copy'));
+$('partner-cancel').addEventListener('click',()=>{if(leavePartnerForm())showPartner(partnerKey);});
+$('partner-delete').addEventListener('click',async()=>{
+ const item=partnerItem(partnerKey);if(!item||!confirm('Delete '+item.title+'? Cards already posted in Discord stay there.'))return;
+ const result=await action('owner/partners',{action:'remove',key:item.key,confirmed:true},'Partner deleted.');if(result)await useNewPartnerData(result,'');
+});
+$('partner-channel').addEventListener('change',()=>{$('partner-sent').replaceChildren();applyPartnerCapabilities();});
+$('partner-send').addEventListener('click',async()=>{
+ const item=partnerItem(partnerKey),channelId=$('partner-channel').value,channel=$('partner-channel').selectedOptions[0]?.textContent;if(!item||!channelId)return;
+ $('partner-sent').replaceChildren();
+ const result=await action('owner/partners',{action:'send',key:item.key,guildId:selected,channelId},'Partner card sent.');if(!result)return;
+ const text=result.updated?item.title+' was already in #'+channel+', so its card was updated.':item.title+' is now in #'+channel+'.';showStatus(text,'success');
+ const link=textElement('a','Open it in Discord');link.href=result.url;link.target='_blank';link.rel='noopener noreferrer';$('partner-sent').replaceChildren(document.createTextNode(text+' '),link);
+});

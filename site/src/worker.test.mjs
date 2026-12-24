@@ -65,3 +65,9 @@ test('Workers-specific getAll preserves both login cookies', async () => {
   });
   assert.equal(response.headers.getSetCookie().length, 2);
 });
+test('partner pictures fit through the proxy, other owner requests stay small', async () => {
+  const body = 'x'.repeat(1024 * 1024), post = path => handleRequest(new Request('https://lojjkli.site/taggy/api/' + path, { method: 'POST', headers: { Origin: 'https://lojjkli.site' }, body }), env, async () => new Response('{}'));
+  assert.equal((await post('owner/partners')).status, 200);
+  assert.equal((await post('owner/partners/image')).status, 413);
+  assert.equal((await post('owner/profile')).status, 413);
+});
