@@ -1201,7 +1201,9 @@ function renderPartnerList(){
 }
 function renderPartnerChannels(){
  const select=$('partner-channel'),previous=select.value,channels=(resources?.channels||[]).filter(channel=>channel.canSend);
- options(select,channels,channels.length?'Choose a channel':'No channel TAGGY can send to');if(channels.some(channel=>channel.id===previous))select.value=previous;
+ options(select,channels,channels.length?'Choose a channel':'No channel TAGGY can send to');
+ if(partnerData?.ownChannel){const own=textElement('option','Its own channel under Partners');own.value='own';select.options[0].replaceWith(own);}
+ $('partner-own').hidden=!partnerData?.ownChannel;select.value=channels.some(channel=>channel.id===previous)?previous:select.options[0].value;
 }
 function applyPartnerCapabilities(){
  if(busy||!partnerData)return;const item=partnerItem(partnerKey),full=partnerData.partners.filter(entry=>!entry.builtin).length>=partnerData.max;
@@ -1266,7 +1268,7 @@ for(const kind of PARTNER_PICTURES){
  $('partner-'+kind+'-remove').addEventListener('click',()=>{$('partner-'+kind).value='';partnerPictures[kind]=null;communityDirty('partner-form');previewPartner();});
 }
 const partnerFileData=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,data:String(reader.result).split(',')[1]||''});reader.onerror=()=>reject(Error('This picture could not be read. Choose it again.'));reader.readAsDataURL(file);});
-async function useNewPartnerData(result,key){partnerData={max:result.max,partners:result.partners};partnerDrawn='';clearDraft('partner-form');partnerMode='view';partnerKey=partnerItem(key)?key:partnerData.partners[0]?.key||'';renderPartnerList();renderPartnerChannels();showPartner(partnerKey);}
+async function useNewPartnerData(result,key){partnerData={max:result.max,ownChannel:result.ownChannel,partners:result.partners};partnerDrawn='';clearDraft('partner-form');partnerMode='view';partnerKey=partnerItem(key)?key:partnerData.partners[0]?.key||'';renderPartnerList();renderPartnerChannels();showPartner(partnerKey);}
 $('partner-form').addEventListener('input',previewPartner);
 $('partner-form').addEventListener('submit',async event=>{
  event.preventDefault();if(busy)return;
@@ -1286,9 +1288,9 @@ $('partner-delete').addEventListener('click',async()=>{
 });
 $('partner-channel').addEventListener('change',()=>{$('partner-sent').replaceChildren();applyPartnerCapabilities();});
 $('partner-send').addEventListener('click',async()=>{
- const item=partnerItem(partnerKey),channelId=$('partner-channel').value,channel=$('partner-channel').selectedOptions[0]?.textContent;if(!item||!channelId)return;
+ const item=partnerItem(partnerKey),channelId=$('partner-channel').value,own=channelId==='own';if(!item||!channelId)return;const chosen=$('partner-channel').selectedOptions[0]?.textContent;
  $('partner-sent').replaceChildren();
- const result=await action('owner/partners',{action:'send',key:item.key,guildId:selected,channelId},'Partner card sent.');if(!result)return;
+ const result=await action('owner/partners',{action:'send',key:item.key,guildId:selected,...(own?{ownChannel:true}:{channelId})},'Partner card sent.');if(!result)return;const channel=own?result.channelName:chosen;
  const text=result.updated?item.title+' was already in #'+channel+', so its card was updated.':item.title+' is now in #'+channel+'.';showStatus(text,'success');
  const link=textElement('a','Open it in Discord');link.href=result.url;link.target='_blank';link.rel='noopener noreferrer';$('partner-sent').replaceChildren(document.createTextNode(text+' '),link);
 });
