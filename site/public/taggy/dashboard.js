@@ -773,7 +773,7 @@ function renderSetup(data){
  $('setup-note').textContent=!items.length?'Try Check again to refresh this server.':toCheck?toCheck+' '+(toCheck===1?'item needs':'items need')+' a look. Choose one below.':'You’re all caught up.';$('setup-note').className='notice';
 }
 async function loadSetup(){
- const id=selected;if(!id)return;if(resourcesFor!==id)await loadResources();if(selected!==id)return;
+ const id=selected;if(!id)return;if(autoFor!==id)resetAutoSetup();if(resourcesFor!==id)await loadResources();if(selected!==id)return;
  if(!featureReady('setup')){setupData=null;setupFor='';$('setup-items').replaceChildren();$('setup-progress').hidden=true;$('setup-permissions').hidden=true;$('setup-note').textContent='Upload the bot update to enable setup checks.';$('setup-note').className='notice';applyExtraCapabilities();return;}
  if(setupLoading===id)return;setupLoading=id;$('setup-items').setAttribute('aria-busy','true');applyExtraCapabilities();
  if(setupFor!==id){setupData=null;$('setup-items').replaceChildren();$('setup-progress').hidden=true;$('setup-permissions').hidden=true;$('setup-note').textContent='Checking your server…';$('setup-note').className='notice';}
@@ -781,6 +781,57 @@ async function loadSetup(){
  catch(error){if(selected!==id)return;$('setup-note').textContent='Could not refresh setup. '+error.message;$('setup-note').className='notice error';throw error;}
  finally{if(setupLoading===id)setupLoading='';if(selected===id)$('setup-items').setAttribute('aria-busy','false');applyExtraCapabilities();}
 }
+// Auto-Setup. The bot guesses, this only shows the guess and sends back what was confirmed.
+let autoPlan=null,autoFor='';
+const autoGuess={support:'Support team',unsure:'Not sure',admin:'Sees all tickets',no:'Not on the team'};
+function resetAutoSetup(){autoPlan=null;autoFor='';$('autosetup-plan').hidden=true;$('autosetup-result').hidden=true;$('autosetup-note').hidden=true;$('autosetup-scan').textContent='Scan my server';$('autosetup-scan').className='primary';}
+function autoNote(text,type=''){$('autosetup-note').textContent=text;$('autosetup-note').className='notice '+type;$('autosetup-note').hidden=!text;}
+function autoRole(role){
+ const row=textElement('label','','autosetup-role'),box=document.createElement('input'),text=textElement('span','','autosetup-role-text');box.type='checkbox';box.value=role.id;box.checked=role.guess==='support';
+ const why=role.reasons.length?role.reasons.join(', '):'no team permissions or staff channels';
+ text.append(textElement('strong',role.name),textElement('small',(role.members===null?'':role.members+(role.members===1?' member, ':' members, '))+why));
+ row.append(box,text,textElement('span',autoGuess[role.guess]||'','setup-state '+({support:'ready',unsure:'needs_setup'}[role.guess]||'off')));return row;
+}
+function renderAutoSetup(plan){
+ const rest=plan.roles.filter(role=>role.guess==='no'),team=plan.roles.filter(role=>role.guess!=='no');
+ $('autosetup-team').replaceChildren(...team.map(autoRole));if(!team.length)$('autosetup-team').append(textElement('p','No role here looks like a team. Pick one below, or only administrators will see tickets.','muted'));
+ $('autosetup-rest').hidden=!rest.length;$('autosetup-rest').open=!team.length;$('autosetup-rest').querySelector('summary').textContent=rest.length+(rest.length===1?' other role':' other roles');$('autosetup-rest').querySelector('div').replaceChildren(...rest.map(autoRole));
+ options($('autosetup-member'),plan.memberRoles,'Everyone (no Member role)');$('autosetup-member').value=plan.memberRoleId;
+ for(const key of ['admin','moderator','helper']){options($('autosetup-'+key),plan.roles.filter(role=>role.id!==plan.memberRoleId),'Nobody extra');$('autosetup-'+key).value=plan.ranks[key];}
+ const todo=[plan.tickets.panel?'Post the ticket menu in #'+plan.tickets.panel.name:'Create #support-tickets with the ticket menu',plan.tickets.category?'Open tickets in your category “'+plan.tickets.category.name+'”, for the team only':'Create a private Tickets category, for the team only'];
+ if(plan.tickets.active)todo[0]='Refresh the ticket menu in #'+plan.tickets.panel.name;
+ $('autosetup-todo').replaceChildren(...todo.map(text=>textElement('li',text)));
+ $('autosetup-logs').checked=true;$('autosetup-logs-text').textContent=plan.logs.channel?'Send logs'+(plan.logs.private?' and ticket transcripts':'')+' to #'+plan.logs.channel.name:'Create a private #ticket-logs for logs and ticket transcripts';
+ $('autosetup-welcome-row').hidden=!plan.welcome.channel;$('autosetup-welcome').checked=plan.welcome.suggested;$('autosetup-welcome-text').textContent=plan.welcome.channel?'Greet new members in #'+plan.welcome.channel.name+(plan.welcome.suggested?'':' (another bot or Discord may already do this)'):'';
+ $('autosetup-notes').replaceChildren(...plan.notes.map(text=>textElement('li',text)));$('autosetup-notes').hidden=!plan.notes.length;
+ autoNote(plan.missing.length?'TAGGY needs these permissions in Discord first: '+plan.missing.join(', ')+'. Then scan again.':'',plan.missing.length?'error':'');
+ $('autosetup-plan').hidden=false;$('autosetup-scan').textContent='Scan again';$('autosetup-scan').className='';applyAutoSetup();
+}
+function applyAutoSetup(){
+ $('autosetup').hidden=!featureReady('autoSetup')||resources?.capabilities?.changeRoles===false;
+ $('autosetup-scan').disabled=busy;$('autosetup-apply').disabled=busy||!autoPlan||autoPlan.missing.length>0;
+ for(const control of $('autosetup-plan').querySelectorAll('input,select'))control.disabled=busy;
+}
+async function scanAutoSetup(){
+ const id=selected;if(busy||!id||!featureReady('autoSetup'))return;
+ resetAutoSetup();autoFor=id;$('autosetup-scan').disabled=true;autoNote('Reading your roles and channels…');
+ try{const plan=await api('guilds/'+id+'/autosetup');if(selected!==id)return;autoPlan=plan;renderAutoSetup(plan);}
+ catch(error){if(selected===id)autoNote(error.message,'error');}
+ finally{if(selected===id)applyAutoSetup();}
+}
+$('autosetup-scan').addEventListener('click',()=>void scanAutoSetup());
+$('autosetup-apply').addEventListener('click',async()=>{
+ const id=selected;if(busy||!autoPlan||autoFor!==id)return;
+ const supportRoleIds=[...$('autosetup-plan').querySelectorAll('.autosetup-role input:checked')].map(input=>input.value);
+ const body={revision:autoPlan.revision,supportRoleIds,memberRoleId:$('autosetup-member').value,ranks:{admin:$('autosetup-admin').value,moderator:$('autosetup-moderator').value,helper:$('autosetup-helper').value},logs:$('autosetup-logs').checked,welcome:!$('autosetup-welcome-row').hidden&&$('autosetup-welcome').checked};
+ autoNote('Setting up your server. This can take a few seconds…');
+ const result=await action('guilds/'+id+'/autosetup',body,'Auto-Setup finished.');if(selected!==id)return;
+ if(!result){autoNote($('status').textContent,'error');return;}
+ const failed=result.steps.filter(step=>!step.ok).length;autoPlan=null;$('autosetup-plan').hidden=true;autoNote('');
+ $('autosetup-result').replaceChildren(...result.steps.map(step=>{const row=textElement('li');row.append(textElement('span',step.ok?'Done':'Failed','setup-state '+(step.ok?'ready':'blocked')),textElement('strong',step.name),textElement('span',step.detail,'muted'));return row;}));$('autosetup-result').hidden=false;
+ if(failed)showStatus(failed===1?'One step did not work. See the list below.':failed+' steps did not work. See the list below.','error');
+ try{await loadResources();await loadSetup();}catch(error){showStatus(error.message,'error');}
+});
 $('refresh-setup').addEventListener('click',()=>{if(!busy)void loadSetup().catch(error=>showStatus(error.message,'error'));});
 function applyExtraCapabilities(){
  applyGiveawayCapabilities();
@@ -791,7 +842,7 @@ function applyExtraCapabilities(){
  for(const control of [$('command-search'),$('command-category')])control.disabled=!featureReady('commands');
  for(const button of document.querySelectorAll('[data-edit-schedule]'))button.disabled=!canSchedule;
  for(const button of document.querySelectorAll('[data-toggle-schedule]'))button.disabled=!canSchedule||!featureReady('scheduleToggle')||button.dataset.sending==='true';
- $('refresh-setup').disabled=!featureReady('setup')||Boolean(setupLoading);
+ $('refresh-setup').disabled=!featureReady('setup')||Boolean(setupLoading);applyAutoSetup();
 }
 function localDateInput(timestamp){const date=new Date(timestamp);if(!Number.isFinite(date.getTime()))return '';const pad=value=>String(value).padStart(2,'0');return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+'T'+pad(date.getHours())+':'+pad(date.getMinutes());}
 function scheduleChannels(){
