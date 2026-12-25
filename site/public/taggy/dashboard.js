@@ -258,6 +258,9 @@ const giveawayTab=textElement('button','');giveawayTab.type='button';giveawayTab
 const toolSearchButton=textElement('button','');toolSearchButton.type='button';toolSearchButton.className='tool-search-open desktop-tool-search';toolSearchButton.append(textElement('span','⌕','giveaway-nav-icon'),textElement('span','Find a tool'),textElement('kbd','/'));toolSearchButton.setAttribute('aria-label','Search dashboard tools');document.querySelector('.console-tabs').prepend(toolSearchButton);
 const workspacePages = {
   home:['Home','A quick look at your server today.'],
+  features:['Features','Switch things on and off. TAGGY can make the channels for you.'],
+  moderation:['Moderation','Every warning, timeout, kick and ban your staff gave through TAGGY.'],
+  community:['Levels & ideas','Who is active, and what your members would like.'],
   security:['Security','Choose what TAGGY watches and how it responds.'],
   verification:['Verification','Choose how members get in and make the panel yours.'],
   tickets:['Tickets','Set up support, applications and your own conversations.'],
@@ -276,6 +279,7 @@ const workspacePages = {
 };
 const workspaceSections={
  home:[['overview','Overview'],['setup','Setup']],
+ community:[['leaderboard','Leaderboard'],['suggestions','Suggestions']],
  giveaways:[['create','Create'],['active','Active'],['results','Results']],
  roles:[['permissions','Server roles'],['members','Member roles'],['panels','Role panels']],
  tools:[['polls','Polls'],['triggers','Trigger words'],['commands','Commands'],['server','Server info'],['members','Member profiles'],['nickname','Nickname']],
@@ -288,7 +292,8 @@ const workspaceSections={
 };
 const rememberedSections={};
 function dashboardURL(tab=currentTab,section=currentSection){const url=new URL(location.href);url.hash='';if(selected)url.searchParams.set('server',selected);else url.searchParams.delete('server');url.searchParams.set('tab',tab);if(section)url.searchParams.set('section',section);else url.searchParams.delete('section');return url;}
-function allowedTool(tab){return Object.hasOwn(workspacePages,tab)&&(tab!=='washing'||!resources||featureReady('washing'))&&(tab!=='dms'||isSpecialOwner)&&(tab!=='partners'||isSpecialOwner&&partnersSupported)&&(tab!=='profile'||profileAllowed());}
+const toolFeature={features:'serverFeatures',moderation:'moderation',community:'community'};
+function allowedTool(tab){return Object.hasOwn(workspacePages,tab)&&(!toolFeature[tab]||!resources||featureReady(toolFeature[tab]))&&(tab!=='washing'||!resources||featureReady('washing'))&&(tab!=='dms'||isSpecialOwner)&&(tab!=='partners'||isSpecialOwner&&partnersSupported)&&(tab!=='profile'||profileAllowed());}
 function normalizeWorkspace(){if(currentTab==='fishing'&&selected===PROFILE_GUILD_ID&&['boosts','players'].includes(currentSection)&&fishingFor!==selected)return;if(!allowedTool(currentTab)){currentTab='home';currentSection='';}const sections=workspaceSections[currentTab]?availableSections(currentTab):null;if(sections&&!sections.some(([id])=>id===currentSection))currentSection=sections.some(([id])=>id===rememberedSections[currentTab])?rememberedSections[currentTab]:sections[0][0];if(!sections)currentSection='';if(currentSection)rememberedSections[currentTab]=currentSection;}
 function renderSections(){
  const nav=$('workspace-sections'),sections=availableSections(currentTab),focusedSection=nav.contains(document.activeElement)?document.activeElement.dataset.sectionLink:'';nav.hidden=!sections.length;nav.replaceChildren();
@@ -311,6 +316,8 @@ function applyTabState(){
  const page=workspacePages[currentTab]||workspacePages.home;
  $('bot-profile-tab').hidden=!profileAllowed();
  document.querySelector('[data-tab="washing"]').hidden=!featureReady('washing');
+ for(const [tab,feature] of Object.entries(toolFeature))document.querySelector('[data-tab="'+tab+'"]').hidden=!featureReady(feature);
+ for(const group of document.querySelectorAll('.nav-group'))group.hidden=![...group.querySelectorAll('[data-tab]')].some(button=>!button.hidden);
  for(const button of document.querySelectorAll('[data-tab]'))button.setAttribute('aria-pressed',String(button.dataset.tab===currentTab));
  for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==currentTab;
  $('workspace-title').textContent=page[0];$('workspace-description').textContent=page[1];
@@ -320,7 +327,7 @@ function syncMobileTools(){
  const picker=$('mobile-tool');
  const allowed=[...document.querySelectorAll('.console-tabs [data-tab]')].filter(button=>allowedTool(button.dataset.tab));
  const signature=allowed.map(button=>button.dataset.tab).join(',');
- if(picker.dataset.tools!==signature){picker.replaceChildren();for(const button of allowed){const option=textElement('option',button.querySelector('span:not([aria-hidden])').textContent);option.value=button.dataset.tab;picker.append(option);}picker.dataset.tools=signature;}
+ if(picker.dataset.tools!==signature){picker.replaceChildren();for(const button of allowed){const option=textElement('option',button.querySelector('span:not([aria-hidden])').textContent);option.value=button.dataset.tab;const name=button.closest('.nav-group')?.dataset.name||'';let group=[...picker.children].find(item=>item.label===name&&item.tagName==='OPTGROUP');if(name&&!group){group=document.createElement('optgroup');group.label=name;picker.append(group);}(group||picker).append(option);}picker.dataset.tools=signature;}
  picker.value=currentTab;
 }
 function chooseTool(tab,section='',historyMode='push'){
@@ -514,7 +521,7 @@ async function loadDMHistory(older=false){
 }
 $('dm-search').addEventListener('input',renderDMThreads);
 $('dm-older').addEventListener('click',()=>void loadDMHistory(true).catch(error=>showStatus(error.message,'error')));
-async function refreshCurrentTab(){if(currentTab==='partners')return loadPartners();if(currentTab==='giveaways')return loadGiveaways();if(currentTab==='home'&&currentSection==='setup')return loadSetup();if(currentTab==='tools'&&currentSection==='commands')return loadCommands();if(currentTab==='embeds'&&['scheduled','history'].includes(currentSection))return loadSchedules();if(currentTab==='channels'&&currentSection==='dms')return loadWelcomeDM();if(['tools','profile'].includes(currentTab)||(currentTab==='roles'&&currentSection==='panels'))return loadCommunityTab();void loadPresets().catch(error=>showStatus(error.message,'error'));if(currentTab==='dms')return loadDMs();if(!selected)return;if(currentTab==='tickets')return loadTickets();if(currentTab==='washing')return loadWashing();if(currentTab==='fishing')return loadFishing();if(currentTab==='verification')return loadVerification();if(currentTab==='logs')return loadLogs();if(currentTab==='chat')return loadChat();return loadDetail(!dirtyForms.has('settings-form'));}
+async function refreshCurrentTab(){if(currentTab==='features')return loadFeatures();if(currentTab==='moderation')return loadCases();if(currentTab==='community')return currentSection==='suggestions'?loadSuggestions():loadLeaderboard();if(currentTab==='home'&&currentSection==='overview')void loadNextSteps();if(currentTab==='partners')return loadPartners();if(currentTab==='giveaways')return loadGiveaways();if(currentTab==='home'&&currentSection==='setup')return loadSetup();if(currentTab==='tools'&&currentSection==='commands')return loadCommands();if(currentTab==='embeds'&&['scheduled','history'].includes(currentSection))return loadSchedules();if(currentTab==='channels'&&currentSection==='dms')return loadWelcomeDM();if(['tools','profile'].includes(currentTab)||(currentTab==='roles'&&currentSection==='panels'))return loadCommunityTab();void loadPresets().catch(error=>showStatus(error.message,'error'));if(currentTab==='dms')return loadDMs();if(!selected)return;if(currentTab==='tickets')return loadTickets();if(currentTab==='washing')return loadWashing();if(currentTab==='fishing')return loadFishing();if(currentTab==='verification')return loadVerification();if(currentTab==='logs')return loadLogs();if(currentTab==='chat')return loadChat();return loadDetail(!dirtyForms.has('settings-form'));}
 $('log-search').addEventListener('input',renderLogs);
 $('refresh-logs').addEventListener('click',()=>void loadLogs().catch(error=>showStatus(error.message,'error')));
 $('refresh-chat').addEventListener('click',()=>void loadChat().catch(error=>showStatus(error.message,'error')));
@@ -784,7 +791,7 @@ async function loadSetup(){
 // Auto-Setup. The bot guesses, this only shows the guess and sends back what was confirmed.
 let autoPlan=null,autoFor='';
 const autoGuess={support:'Support team',unsure:'Not sure',admin:'Sees all tickets',no:'Not on the team'};
-function resetAutoSetup(){autoPlan=null;autoFor='';$('autosetup-plan').hidden=true;$('autosetup-result').hidden=true;$('autosetup-note').hidden=true;$('autosetup-scan').textContent='Scan my server';$('autosetup-scan').className='primary';}
+function resetAutoSetup(){showAutoUndo(null);autoPlan=null;autoFor='';$('autosetup-plan').hidden=true;$('autosetup-result').hidden=true;$('autosetup-note').hidden=true;$('autosetup-scan').textContent='Scan my server';$('autosetup-scan').className='primary';}
 function autoNote(text,type=''){$('autosetup-note').textContent=text;$('autosetup-note').className='notice '+type;$('autosetup-note').hidden=!text;}
 function autoRole(role){
  const row=textElement('label','','autosetup-role'),box=document.createElement('input'),text=textElement('span','','autosetup-role-text');box.type='checkbox';box.value=role.id;box.checked=role.guess==='support';
@@ -805,11 +812,11 @@ function renderAutoSetup(plan){
  $('autosetup-welcome-row').hidden=!plan.welcome.channel;$('autosetup-welcome').checked=plan.welcome.suggested;$('autosetup-welcome-text').textContent=plan.welcome.channel?'Greet new members in #'+plan.welcome.channel.name+(plan.welcome.suggested?'':' (another bot or Discord may already do this)'):'';
  $('autosetup-notes').replaceChildren(...plan.notes.map(text=>textElement('li',text)));$('autosetup-notes').hidden=!plan.notes.length;
  autoNote(plan.missing.length?'TAGGY needs these permissions in Discord first: '+plan.missing.join(', ')+'. Then scan again.':'',plan.missing.length?'error':'');
- $('autosetup-plan').hidden=false;$('autosetup-scan').textContent='Scan again';$('autosetup-scan').className='';applyAutoSetup();
+ showAutoUndo(plan.undo);$('autosetup-plan').hidden=false;$('autosetup-scan').textContent='Scan again';$('autosetup-scan').className='';applyAutoSetup();
 }
 function applyAutoSetup(){
  $('autosetup').hidden=!featureReady('autoSetup')||resources?.capabilities?.changeRoles===false;
- $('autosetup-scan').disabled=busy;$('autosetup-apply').disabled=busy||!autoPlan||autoPlan.missing.length>0;
+ $('autosetup-scan').disabled=busy;$('autosetup-undo').disabled=busy;$('autosetup-apply').disabled=busy||!autoPlan||autoPlan.missing.length>0;
  for(const control of $('autosetup-plan').querySelectorAll('input,select'))control.disabled=busy;
 }
 async function scanAutoSetup(){
@@ -819,6 +826,15 @@ async function scanAutoSetup(){
  catch(error){if(selected===id)autoNote(error.message,'error');}
  finally{if(selected===id)applyAutoSetup();}
 }
+function showAutoUndo(undo){const box=$('autosetup-undo-row');box.hidden=!undo||!featureReady('autoSetupUndo');box.dataset.at=undo?.at||'';if(undo)$('autosetup-undo-text').textContent='Set up '+new Date(undo.at).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})+'. You can undo it for 24 hours, as long as nobody opens a ticket.';}
+function showAutoSteps(steps){$('autosetup-result').replaceChildren(...steps.map(step=>{const row=textElement('li');row.append(textElement('span',step.ok?'Done':'Failed','setup-state '+(step.ok?'ready':'blocked')),textElement('strong',step.name),textElement('span',step.detail,'muted'));return row;}));$('autosetup-result').hidden=false;$('autosetup').scrollIntoView({block:'nearest'});}
+$('autosetup-undo').addEventListener('click',async()=>{
+ const id=selected,at=Number($('autosetup-undo-row').dataset.at);if(busy||!at||!confirm('Undo Auto-Setup? Roles, tickets, logs and welcome messages go back to what they were. Channels TAGGY made are deleted if nobody has written in them.'))return;
+ const result=await action('guilds/'+id+'/autosetup-undo',{at},'Auto-Setup undone.');if(!result||selected!==id)return;
+ resetAutoSetup();autoFor=id;showAutoSteps(result.steps);
+ if(result.steps.some(step=>!step.ok))showStatus('Some things stayed as they are. See the list below.','error');
+ try{await loadResources();await loadSetup();}catch(error){showStatus(error.message,'error');}
+});
 $('autosetup-scan').addEventListener('click',()=>void scanAutoSetup());
 $('autosetup-apply').addEventListener('click',async()=>{
  const id=selected;if(busy||!autoPlan||autoFor!==id)return;
@@ -828,7 +844,7 @@ $('autosetup-apply').addEventListener('click',async()=>{
  const result=await action('guilds/'+id+'/autosetup',body,'Auto-Setup finished.');if(selected!==id)return;
  if(!result){autoNote($('status').textContent,'error');return;}
  const failed=result.steps.filter(step=>!step.ok).length;autoPlan=null;$('autosetup-plan').hidden=true;autoNote('');
- $('autosetup-result').replaceChildren(...result.steps.map(step=>{const row=textElement('li');row.append(textElement('span',step.ok?'Done':'Failed','setup-state '+(step.ok?'ready':'blocked')),textElement('strong',step.name),textElement('span',step.detail,'muted'));return row;}));$('autosetup-result').hidden=false;
+ showAutoSteps(result.steps);showAutoUndo(result.undo);
  if(failed)showStatus(failed===1?'One step did not work. See the list below.':failed+' steps did not work. See the list below.','error');
  try{await loadResources();await loadSetup();}catch(error){showStatus(error.message,'error');}
 });
@@ -1172,7 +1188,7 @@ let searchReturnFocus=null;
 const searchFeatures={'home/setup':'setup','embeds/scheduled':'schedules','embeds/history':'schedules','channels/dms':'welcomeDM','tools/commands':'commands','roles/panels':'rolePanels'};
 function dashboardSearchItems(){
  const result=[];
- for(const [tab,[name,description]]of Object.entries(workspacePages)){
+ for(const tab of toolOrder()){const [name,description]=workspacePages[tab];
   if(!allowedTool(tab)||tab==='profile'&&!profileSupported||tab==='giveaways'&&!featureReady('giveaways'))continue;
   const sections=workspaceSections[tab]?availableSections(tab):[['',name]];
   for(const [section,label]of sections){const feature=searchFeatures[tab+'/'+section];if(feature&&!featureReady(feature))continue;result.push({tab,section,name,label,description});}
@@ -1180,9 +1196,9 @@ function dashboardSearchItems(){
  return result;
 }
 function renderToolSearch(){
- const query=$('tool-search-input').value.trim().toLocaleLowerCase(),items=dashboardSearchItems().filter(item=>[item.name,item.label,item.description].join(' ').toLocaleLowerCase().includes(query)),list=$('tool-search-results');list.replaceChildren();
- for(const item of items){const link=textElement('a','');link.href=dashboardURL(item.tab,item.section).href;link.dataset.searchTool=item.tab;link.dataset.searchSection=item.section;const content=textElement('span','');content.append(textElement('strong',item.label),textElement('small',item.section?item.name:item.description));link.append(content,textElement('span','↗','search-arrow'));link.addEventListener('click',event=>{if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();if(busy){$('tool-search-count').textContent='Wait for the current action to finish.';return;}$('tool-search-dialog').close();chooseTool(item.tab,item.section);$('workspace-title').setAttribute('tabindex','-1');$('workspace-title').focus();});list.append(link);}
- $('tool-search-count').textContent=items.length?items.length+' '+(items.length===1?'tool':'tools')+(query?' match your search.':' available for this server.'):'No tools match. Try roles, tickets or messages.';
+ const query=$('tool-search-input').value.trim().toLocaleLowerCase(),items=searchDashboard(query),list=$('tool-search-results');list.replaceChildren();
+ for(const item of items){const link=textElement('a','');link.href=dashboardURL(item.tab,item.section).href;link.dataset.searchTool=item.tab;link.dataset.searchSection=item.section;const content=textElement('span','');content.append(textElement('strong',item.label),textElement('small',item.hint||(item.section?item.name:item.description)));link.append(content,textElement('span','↗','search-arrow'));link.addEventListener('click',event=>{if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();if(busy){$('tool-search-count').textContent='Wait for the current action to finish.';return;}$('tool-search-dialog').close();if(item.go){item.go();return;}chooseTool(item.tab,item.section);$('workspace-title').setAttribute('tabindex','-1');$('workspace-title').focus();});list.append(link);}
+ $('tool-search-count').textContent=items.length?items.length+' '+(items.length===1?'tool':'tools')+(query?' match your search.':' available for this server. Type to find single settings, too.'):'Nothing matches. Try roles, spam or birthday.';
 }
 function openToolSearch(){if(!active||!selected)return;searchReturnFocus=document.activeElement;renderToolSearch();if(!$('tool-search-dialog').open)$('tool-search-dialog').showModal();$('tool-search-input').focus();$('tool-search-input').select();}
 for(const button of document.querySelectorAll('.tool-search-open'))button.addEventListener('click',openToolSearch);

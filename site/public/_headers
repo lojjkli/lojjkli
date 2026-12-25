@@ -20,6 +20,10 @@
   ! Cache-Control
   Cache-Control: no-cache
 
+/taggy/dashboard-features.js
+  ! Cache-Control
+  Cache-Control: no-cache
+
 /taggy/formatting.js
   ! Cache-Control
   Cache-Control: no-cache
